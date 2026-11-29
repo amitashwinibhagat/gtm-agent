@@ -7,6 +7,7 @@ import os
 from mistralai import agents
 
 from gtm_agent.config import get_model_name
+from gtm_agent.policies import build_gtm_permission_policy
 from gtm_agent.subagents import ALL_SUBAGENTS
 from gtm_agent.tools.external_tools import dispatch_external_action
 from gtm_agent.tools.output_tools import list_gtm_outputs, read_gtm_output
@@ -34,7 +35,9 @@ Operating principles:
 In your final response, summarize key decisions, list any saved deliverable file paths, and highlight recommended next actions."""
 
 
-def build_gtm_agent(*, model: str | None = None) -> agents.Agent:
+def build_gtm_agent(
+    *, model: str | None = None, auto_approve_local_writes: bool = True
+) -> agents.Agent:
     """Build and return the configured Mistral Managed Agent orchestrator."""
     connectors = []
     if os.environ.get("GTM_ENABLE_GITHUB_CONNECTOR", "0").strip() == "1":
@@ -60,7 +63,10 @@ def build_gtm_agent(*, model: str | None = None) -> agents.Agent:
             concurrent_child_turn_limit=6,
             max_depth=2,
         ),
-        permission_mode="ask",
+        permission_mode="auto",
+        permission_policy=build_gtm_permission_policy(
+            auto_approve_local_writes=auto_approve_local_writes
+        ),
         max_iterations=40,
         connectors=connectors or None,
     )

@@ -59,10 +59,10 @@ uv run python main.py run "Build a competitor battlecard, ICP profile, and 3-ste
 
 ## Approval Gates
 
-`permission_mode="ask"` is active across the orchestrator and all subagents:
+A server-side `PermissionPolicy` (`permission_mode="auto"`, `default="ask"`) enforces the same rules in both Vibe Code Web (browser) and the local CLI:
 - **Auto-allowed**: `agents.spawn`, all read-only product/web/output tools, and local draft writes under `outputs/`.
 - **Strict mode (`--strict-approvals`)**: Also prompts before writing any file to `outputs/`.
-- **Always human-gated**: `dispatch_external_action` always pauses (`agents.Blocked`) and displays the channel, target, and payload for `[a]llow / [d]eny` confirmation before logging to `outputs/<slug>/approved_dispatches.jsonl` (and optionally POSTing to `GTM_WEBHOOK_URL`).
+- **Always human-gated**: `dispatch_external_action` (and any unknown tool) always pauses (`agents.Blocked`) for `[a]llow / [d]eny` confirmation before logging to `outputs/<slug>/approved_dispatches.jsonl` (and optionally POSTing to `GTM_WEBHOOK_URL`).
 
 ## Deploy to Mistral Studio
 

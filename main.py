@@ -24,7 +24,6 @@ from gtm_agent.config import (
     save_products,
     validate_slug,
 )
-from gtm_agent.policies import make_gtm_approval_policy
 from gtm_agent.products import product_availability, sync_product_snapshot
 
 # Exported for `agents info`, `agents serve`, and `agents deploy` (main:agent)
@@ -196,11 +195,11 @@ def _print_turn_result(state: agents.TurnState) -> None:
 async def _run_once(prompt: str, product: str | None, strict_approvals: bool) -> int:
     if not _require_api_key():
         return 1
-    policy = make_gtm_approval_policy(auto_approve_local_writes=not strict_approvals)
+    run_agent = build_gtm_agent(auto_approve_local_writes=False) if strict_approvals else agent
     full_prompt = (
         f"[Focus product slug: {product}]\n\n{prompt}" if product else prompt
     )
-    session = await agent.start_session(on_approval=policy)
+    session = await run_agent.start_session()
     try:
         with console.status("[bold cyan]Running GTM orchestrator...[/bold cyan]"):
             state = await _drive_turn(session, full_prompt)
@@ -213,8 +212,8 @@ async def _run_once(prompt: str, product: str | None, strict_approvals: bool) ->
 async def _run_chat(product: str | None, strict_approvals: bool) -> int:
     if not _require_api_key():
         return 1
-    policy = make_gtm_approval_policy(auto_approve_local_writes=not strict_approvals)
-    session = await agent.start_session(on_approval=policy)
+    run_agent = build_gtm_agent(auto_approve_local_writes=False) if strict_approvals else agent
+    session = await run_agent.start_session()
     console.print(
         Panel(
             "GTM Orchestrator interactive session.\n"
