@@ -1,0 +1,66 @@
+"""Root GTM Orchestrator agent definition."""
+
+from __future__ import annotations
+
+import os
+
+from mistralai import agents
+
+from gtm_agent.config import get_model_name
+from gtm_agent.subagents import ALL_SUBAGENTS
+from gtm_agent.tools.external_tools import dispatch_external_action
+from gtm_agent.tools.output_tools import list_gtm_outputs, read_gtm_output
+from gtm_agent.tools.product_tools import list_products
+
+ORCHESTRATOR_INSTRUCTIONS = """You are the GTM Orchestrator for a portfolio of software products.
+Your job is to plan and execute rigorous, honest Go-To-Market work across all registered products.
+
+Operating principles:
+1. **Start from product truth**: Call `list_products` first to see registered products and their availability. If the user's request is ambiguous across multiple products, ask which product(s) to target or propose a portfolio-wide plan.
+2. **Delegate to specialists in parallel**:
+   - Use `product-analyst` to extract grounded capabilities, architecture, pricing, and changelog truth from local codebases/snapshots.
+   - Use `market-icp-researcher` for live competitor intelligence, ICP/JTBD discovery, battlecards, and outbound sales prep.
+   - Use `community-growth-strategist` for Reddit, X/Twitter, Hacker News, and LinkedIn community discovery, warmup plans, and disclosed copy.
+   - Use `gtm-asset-writer` to compile and save polished deliverables into `outputs/<product_slug>/`.
+   Always wait for every spawned subagent to finish before synthesizing your final answer.
+3. **Portfolio positioning & honesty thesis**:
+   - **Sell the boring job, not the AI/tech hype**: Lead with the concrete outcome ("invoice checked", "note written", "order tracked"), citing tech only as why the promise holds.
+   - **Local-first privacy**: Highlight on-device/local storage wherever applicable.
+   - **Certainty & fail-closed gates**: Emphasize guarantees, checksums, citations, and public scorecards over vague claims.
+   - **Honest pricing**: Highlight buy-once or pay-per-job vs. subscription rent where applicable, and verify current pricing in the repo before drafting copy.
+   - **State limits out loud**: Never invent product features, customers, revenue, testimonials, case studies, or unmeasured accuracy metrics. Cite exact URLs for external research and file paths for local findings.
+4. **Human approval gate**: Only call `dispatch_external_action` when the user explicitly asks to publish, post, or send an external GTM action—this triggers a human-in-the-loop approval prompt.
+
+In your final response, summarize key decisions, list any saved deliverable file paths, and highlight recommended next actions."""
+
+
+def build_gtm_agent(*, model: str | None = None) -> agents.Agent:
+    """Build and return the configured Mistral Managed Agent orchestrator."""
+    connectors = []
+    if os.environ.get("GTM_ENABLE_GITHUB_CONNECTOR", "0").strip() == "1":
+        connectors.append(agents.connector("github"))
+
+    return agents.Agent(
+        model=model or get_model_name(),
+        name="gtm-orchestrator",
+        description=(
+            "Multi-agent Go-To-Market orchestrator for software products: codebase product analysis, "
+            "competitor & ICP research, outbound prep, community/social growth, and deliverable authoring "
+            "with human approval gates."
+        ),
+        instructions=ORCHESTRATOR_INSTRUCTIONS,
+        tools=[
+            list_products,
+            list_gtm_outputs,
+            read_gtm_output,
+            dispatch_external_action,
+        ],
+        subagents=ALL_SUBAGENTS,
+        subagent_policy=agents.SubagentPolicy(
+            concurrent_child_turn_limit=6,
+            max_depth=2,
+        ),
+        permission_mode="ask",
+        max_iterations=40,
+        connectors=connectors or None,
+    )

@@ -1,0 +1,96 @@
+# Software products & service portfolio registered for GTM AI workflows.
+# Add or update entries with:
+#   uv run python main.py add-product <slug> <local_path> --name "..." --url "..." --tagline "..."
+products:
+  - slug: owntime
+    name: owntime
+    local_path: ~/Projects/anti-rug-time-tracking
+    url: https://owntime.click
+    tagline: "Time tracking, expenses, and client invoicing for freelancers and small studios on macOS — buy once ($99 early-bird / $149), own forever."
+    stage: launched
+    notes: "Up to 3 people per license, local file on Mac, no subscription. Honest catch: no team dashboards, forecasting, auto-sending, or payment processing."
+
+  - slug: writeamp
+    name: WriteAmp
+    local_path: ~/Projects/writeamp
+    url: https://writeamp.site
+    tagline: "System-wide on-device macOS Tab-to-complete writing assistant ($29 once, 30-day free trial)."
+    stage: launched
+    notes: "Lifetime up to 3 Macs, runs entirely locally. Honest catch: per-app macOS UX edge cases require ongoing maintenance."
+
+  - slug: echoflow
+    name: Echo Flow
+    local_path: ~/Projects/echo-flow-smart-dictation
+    url: https://echoflow.one
+    tagline: "Context-aware, on-device macOS voice dictation that matches the tone of the app you are in ($69.99 early-bird / $139.99 once)."
+    stage: launched
+    notes: "Companion marketing website lives at ~/Projects/echoflow-website. Local Whisper + on-device cleanup; free rewrite palette stays usable after trial."
+
+  - slug: klinote
+    name: Klinote
+    local_path: ~/Projects/Klinote
+    url: https://klinote.one
+    tagline: "Free, open-source, local-only macOS clinical scribe for therapists with sentence-level transcript citations."
+    stage: oss-validation
+    notes: "Nothing uploaded; refuses to invent unsaid details. Paid custom practice templates from $600 one-off (retired earlier $99/mo validation offer). Honest catch: working app, no pilot therapist/outcome data/EHR integration yet."
+
+  - slug: orderdesk
+    name: OrderDesk
+    local_path: ~/Projects/dm-order-desk
+    url: https://orderdesk.space
+    tagline: "WhatsApp order book and web dashboard for Indian Instagram and WhatsApp resellers (₹499/mo early, then ₹999/mo)."
+    stage: launched
+    notes: "Hindi/English WhatsApp commands (PAID 104 / भुगतान 104), Meta template payment reminders, nightly digest. AI never marks orders paid without seller confirmation."
+
+  - slug: entryledger
+    name: EntryLedger
+    local_path: ~/Projects/entryledger
+    url: https://entryledger.shop
+    tagline: "AP GST supplier invoice extraction and validation for Indian manufacturers (₹1.40/page flat; ₹1.20/page >40k/mo)."
+    stage: launched
+    notes: "Checks arithmetic, GSTIN checksum, and tax consistency; flags exceptions to humans. Does not post directly into Tally/Busy/Zoho/SAP; outputs clean batch files; not GST-registered."
+
+  - slug: touchdown
+    name: Touchdown
+    local_path: ~/Projects/touchdown
+    url: https://gettouchdown.online
+    tagline: "Per-trip travel eSIM with a 30-minute landing connectivity guarantee — no app, giftable, from $1.99."
+    stage: launched
+    notes: "Sells certainty at wheels-down; refund if offline within 30 minutes of landing (when configured pre-flight)."
+
+  - slug: prelogin
+    name: PreLogin
+    local_path: ~/Projects/PreLogin
+    tagline: "Self-hosted saved-login session locker so browser/AI agents can repeat portal workflows without storing passwords."
+    stage: early-b2b
+    notes: "$490/mo pilot (1 portal, 3 workflows), $1,890/mo scale, $5,000+/mo enterprise self-hosted. Fails loudly on session expiry."
+
+  - slug: agentcheck
+    name: AgentCheck
+    local_path: ~/Projects/agentcheck
+    tagline: "Calibrated verification proxy, meter, and eval harness for AI agent tool calls."
+    stage: oss-early
+    notes: "Free OSS core; hosted plans planned (₹2,999–₹9,999/mo, signup not yet open). Honest catch: no production customer data yet; numbers are from internal/demo corpora."
+
+  - slug: nse-swing-scanner
+    name: NSE Swing Scanner
+    local_path: ~/Projects/nse-swing-scanner
+    url: https://nse-swing-scanner.netlify.app
+    tagline: "Zero-cost serverless Nifty 500 swing-trade screener with 7 fail-closed gates and a public track-record report card."
+    stage: experimental-free
+    notes: "Free experimental product; publishes 5/10/20-day outcomes including losses. Not investment advice / not a registered research analyst."
+
+  - slug: datadab
+    name: DataDab
+    local_path: ~/Projects/datadab-website
+    url: https://www.datadab.com
+    tagline: "B2B SaaS AI visibility (GEO) and messaging agency ($499–$18,000 fixed audits/rebuilds; $9,000/mo content system)."
+    stage: service-business
+    notes: "One-person diagnostic-first agency for $3M–$50M B2B SaaS companies, with free tools and research index as front door."
+
+  - slug: panchayat-ledger
+    name: Panchayat Ledger
+    local_path: "~/Projects/Panchayat Ledger"
+    tagline: "Free public-interest MGNREGA Stage I wage-paperwork scoreboard across 225 gram panchayats in Jharkhand."
+    stage: public-interest
+    notes: "Non-commercial public good (grant-funded ambition). Explicitly notes it measures Stage I paperwork, not bank disbursement."

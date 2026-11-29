@@ -1,0 +1,87 @@
+# GTM AI Agent Suite (Mistral Managed Agents)
+
+A multi-agent Go-To-Market (GTM) system built on **Mistral Managed Agents** (`mistralai-agents`). It connects directly to your local software product codebases, conducts live competitor & ICP research, plans authentic Reddit/X/HN/LinkedIn community growth, authors decision-ready deliverables, and enforces human-in-the-loop approval gates before any external action.
+
+## Architecture
+
+- **Root Orchestrator** (`gtm-orchestrator` in `main.py`): Coordinates all work, runs specialists in parallel, and gates external dispatches with `permission_mode="ask"`.
+- **Specialized Subagents** (`gtm_agent/subagents.py`):
+  - `product-analyst`: Scans local repos/snapshots, READMEs, changelogs, and pricing docs for grounded product truth.
+  - `market-icp-researcher`: Runs live web research for competitor battlecards, ICP/JTBD discovery, and outbound sales prep.
+  - `community-growth-strategist`: Finds high-intent Reddit, X/Twitter, Hacker News, and LinkedIn threads and drafts disclosed, non-spammy replies and launch posts.
+  - `gtm-asset-writer`: Compiles Markdown playbooks, outbound kits, and interactive HTML battlecards into `outputs/<product_slug>/`.
+
+## Quickstart
+
+```bash
+cp .env.example .env
+# Add your MISTRAL_API_KEY to .env
+uv sync
+```
+
+## Register Your Software Products
+
+A sample product (`sample-saas` at `./examples/sample-product`) is included so you can test immediately. Register your real local repositories:
+
+```bash
+uv run python main.py add-product my-app /path/to/my-app \
+  --name "MyApp" \
+  --url "https://myapp.com" \
+  --tagline "One-line value prop" \
+  --stage "ga"
+
+uv run python main.py list-products
+```
+
+## Run Locally
+
+Interactive multi-turn session:
+
+```bash
+uv run python main.py chat
+# Or focus on a specific product:
+uv run python main.py chat --product my-app
+```
+
+Single-shot prompt:
+
+```bash
+uv run python main.py run "Build a competitor battlecard, ICP profile, and 3-step outbound email sequence for sample-saas."
+```
+
+### Example Prompts
+- **Competitor Battlecard + ICP + Outbound Kit**:
+  > "Analyze `sample-saas`, research its top 3 competitors, define the primary ICP & switching triggers, and save an interactive HTML battlecard plus a 3-email outbound sequence to `outputs/`."
+- **Community & Social Growth Plan**:
+  > "Find active Reddit and Hacker News discussions where teams struggle with release notes/changelogs, design a 2-week give-before-ask warmup plan, and draft 5 disclosed, helpful replies for `sample-saas`."
+- **Portfolio-wide GTM Audit**:
+  > "List all registered products, compare their positioning and stages, and recommend which product to prioritize for a Show HN launch this month."
+
+## Approval Gates
+
+`permission_mode="ask"` is active across the orchestrator and all subagents:
+- **Auto-allowed**: `agents.spawn`, all read-only product/web/output tools, and local draft writes under `outputs/`.
+- **Strict mode (`--strict-approvals`)**: Also prompts before writing any file to `outputs/`.
+- **Always human-gated**: `dispatch_external_action` always pauses (`agents.Blocked`) and displays the channel, target, and payload for `[a]llow / [d]eny` confirmation before logging to `outputs/<slug>/approved_dispatches.jsonl` (and optionally POSTing to `GTM_WEBHOOK_URL`).
+
+## Deploy to Mistral Studio
+
+1. Sync local codebase snapshots so the cloud container has product context even without your Mac's filesystem:
+   ```bash
+   uv run python main.py sync-products
+   ```
+2. Commit & push to your GitHub repository (including `product_snapshots/`).
+3. Serve on your own machine (`agents serve`) or deploy managed on Mistral Studio (`agents deploy`):
+   ```bash
+   uv run --env-file .env agents serve
+   # or
+   uv run --env-file .env agents deploy
+   uv run --env-file .env agents chat gtm-orchestrator
+   ```
+4. Optionally set `GTM_ENABLE_GITHUB_CONNECTOR=1` if you have connected the GitHub connector in Mistral Studio.
+
+## Tests
+
+```bash
+uv run pytest -v
+```
