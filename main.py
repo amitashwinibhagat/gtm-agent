@@ -18,13 +18,17 @@ from rich.table import Table
 
 from gtm_agent.agent import build_gtm_agent
 from gtm_agent.config import (
+    PROJECT_ROOT,
     ProductEntry,
     load_products,
     outputs_dir,
+    resolve_confined_path,
     save_products,
     validate_slug,
 )
 from gtm_agent.products import product_availability, sync_product_snapshot
+
+load_dotenv(PROJECT_ROOT / ".env", override=False)
 
 # Exported for `agents info`, `agents serve`, and `agents deploy` (main:agent)
 agent = build_gtm_agent()
@@ -260,6 +264,53 @@ async def _run_chat(product: str | None, strict_approvals: bool) -> int:
     return 0
 
 
+async def _pull_session_outputs(session_id: str) -> int:
+    if not _require_api_key():
+        return 1
+    deployed = agents.Agent.load_from(agent_name="gtm-orchestrator")
+    sess = deployed.session(session_id)
+    children = await sess.subagents()
+
+    extracted: dict[tuple[str, str], str] = {}
+    for s in [sess, *children]:
+        it = s.iter_events().__aiter__()
+        while True:
+            try:
+                ev = await asyncio.wait_for(it.__anext__(), timeout=2.5)
+            except (asyncio.TimeoutError, StopAsyncIteration):
+                break
+            entry = getattr(ev, "entry", ev)
+            name = getattr(entry, "tool_name", None) or getattr(entry, "name", None)
+            if name and "write_gtm_output" in str(name):
+                args = getattr(entry, "arguments", None) or getattr(entry, "input", None) or {}
+                if isinstance(args, dict) and args.get("product_slug") and args.get("filename"):
+                    extracted[(str(args["product_slug"]), str(args["filename"]))] = str(
+                        args.get("content", "")
+                    )
+
+    if not extracted:
+        console.print(f"[yellow]No write_gtm_output files found in session {session_id}.[/yellow]")
+        return 0
+
+    base = outputs_dir()
+    table = Table(title=f"Exported Outputs from Session {session_id}")
+    table.add_column("Product", style="cyan")
+    table.add_column("File", style="bold")
+    table.add_column("Bytes", justify="right", style="green")
+    table.add_column("Mac Path")
+
+    for (raw_slug, filename), content in sorted(extracted.items()):
+        slug = validate_slug(raw_slug)
+        target = resolve_confined_path(base / slug, filename)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        data = content.encode("utf-8")
+        target.write_bytes(data)
+        table.add_row(slug, filename, str(len(data)), str(target))
+
+    console.print(table)
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gtm-agent",
@@ -283,6 +334,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Scan local product repos and write product_snapshots/<slug>.md for Studio deploy.",
     )
     sync_p.add_argument("slug", nargs="?", help="Optional product slug to sync")
+
+    pull_p = sub.add_parser(
+        "pull-outputs",
+        help="Export write_gtm_output files from a Mistral Studio session to your Mac.",
+    )
+    pull_p.add_argument("session_id", help="Mistral Studio session UUID")
 
     chat_p = sub.add_parser("chat", help="Start an interactive multi-turn GTM chat session.")
     chat_p.add_argument("--product", help="Default product slug for this session")
@@ -315,6 +372,8 @@ def main() -> int:
         return _cmd_add_product(args)
     if args.command == "sync-products":
         return _cmd_sync_products(args.slug)
+    if args.command == "pull-outputs":
+        return asyncio.run(_pull_session_outputs(args.session_id))
     if args.command == "chat":
         return asyncio.run(_run_chat(args.product, args.strict_approvals))
     if args.command == "run":

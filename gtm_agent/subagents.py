@@ -94,7 +94,7 @@ gtm_asset_writer = agents.Subagent(
         "- Structured JSON/YAML (`.json`, `.yaml`) matrices\n"
         "Verify existing files with `list_gtm_outputs` / `read_gtm_output` to avoid clobbering useful work, "
         "sell the boring job rather than AI hype, state honest limits/caveats out loud (never invent customers, "
-        "revenue, or unmeasured results), verify current pricing from the repo, and return the saved file paths in your summary."
+        "revenue, or unmeasured results), verify current pricing from the repo, and return each file's `absolute_path` in your summary."
     ),
     tools=[
         list_products,

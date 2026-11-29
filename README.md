@@ -64,7 +64,15 @@ A server-side `PermissionPolicy` (`permission_mode="auto"`, `default="ask"`) enf
 - **Strict mode (`--strict-approvals`)**: Also prompts before writing any file to `outputs/`.
 - **Always human-gated**: `dispatch_external_action` (and any unknown tool) always pauses (`agents.Blocked`) for `[a]llow / [d]eny` confirmation before logging to `outputs/<slug>/approved_dispatches.jsonl` (and optionally POSTing to `GTM_WEBHOOK_URL`).
 
-## Deploy to Mistral Studio
+## Mac-Hosted Worker (`agents serve`) — Direct Local Repo & Output Access
+
+To use the Mistral Studio browser UI (`https://chat.mistral.ai/managed-agents/gtm-orchestrator`) while reading your live `~/Projects` repos and writing deliverables straight to `~/Projects/gtm-outputs/<product_slug>/`:
+
+- Set `GTM_OUTPUT_DIR=~/Projects/gtm-outputs` in `.env`.
+- Run `scripts/serve_mac.sh` (managed automatically by `~/Library/LaunchAgents/com.amit.gtm-agent.plist`).
+- To pull deliverables from an older cloud session: `uv run python main.py pull-outputs <session_id>`.
+
+## Deploy to Mistral Cloud VM (`agents deploy`)
 
 1. Sync local codebase snapshots so the cloud container has product context even without your Mac's filesystem:
    ```bash

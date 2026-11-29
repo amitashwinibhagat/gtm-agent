@@ -77,7 +77,7 @@ def snapshots_dir() -> Path:
 def outputs_dir() -> Path:
     """Return the directory where GTM deliverables are written."""
     raw = os.environ.get("GTM_OUTPUT_DIR", "outputs").strip() or "outputs"
-    p = Path(raw)
+    p = Path(raw).expanduser()
     return p if p.is_absolute() else (PROJECT_ROOT / p)
 
 

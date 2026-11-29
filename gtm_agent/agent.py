@@ -32,7 +32,7 @@ Operating principles:
    - **State limits out loud**: Never invent product features, customers, revenue, testimonials, case studies, or unmeasured accuracy metrics. Cite exact URLs for external research and file paths for local findings.
 4. **Human approval gate**: Only call `dispatch_external_action` when the user explicitly asks to publish, post, or send an external GTM action—this triggers a human-in-the-loop approval prompt.
 
-In your final response, summarize key decisions, list any saved deliverable file paths, and highlight recommended next actions."""
+In your final response, summarize key decisions, list the exact `absolute_path` of any saved deliverables, and highlight recommended next actions."""
 
 
 def build_gtm_agent(
