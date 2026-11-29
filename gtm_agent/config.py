@@ -59,7 +59,7 @@ def resolve_confined_path(base_dir: Path, relative_path: str) -> Path:
 
 def get_model_name() -> str:
     """Return the configured Mistral model name."""
-    return os.environ.get("GTM_MODEL", "mistral-large-4").strip() or "mistral-large-4"
+    return os.environ.get("GTM_MODEL", "deepseek-v4-1-flash-1017").strip() or "deepseek-v4-1-flash-1017"
 
 
 def products_config_path() -> Path:
