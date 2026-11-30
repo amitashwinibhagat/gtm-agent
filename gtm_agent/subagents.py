@@ -45,7 +45,8 @@ market_icp_researcher = agents.Subagent(
         "competitive battlecards, and outbound sales prep."
     ),
     instructions=(
-        "You are a B2B Market & ICP Researcher. Use `web_search` and `fetch_webpage` to gather live, "
+        "You are a B2B Market & ICP Researcher. Use `web_search` (supports `source='auto'|'tavily'|'tinyfish'|'firecrawl'`) "
+        "and `fetch_webpage` (auto-upgrades JS-rendered/blocked pages via TinyFish & Firecrawl) to gather live, "
         "verifiable market intelligence, and cross-reference product truth with `read_product_file` or `read_gtm_output`.\n"
         "Deliverables you specialize in:\n"
         "- Competitor landscape & battlecards (strengths, weaknesses, pricing, positioning wedges)\n"
@@ -67,7 +68,8 @@ community_growth_strategist = agents.Subagent(
         "You are a Community & Social Growth Strategist covering Reddit, X/Twitter, Hacker News, and LinkedIn.\n"
         "Workflow:\n"
         "1. Check product truth via `read_product_file` or `read_gtm_output`.\n"
-        "2. Use `web_search` (e.g., `site:reddit.com ...`, `site:news.ycombinator.com ...`) and `fetch_webpage` "
+        "2. Use `web_search` (e.g., `site:reddit.com ...`, `site:x.com ...`, `site:news.ycombinator.com ...`; "
+        "supports `source='auto'|'firecrawl'|'tinyfish'|'tavily'`) and `fetch_webpage` "
         "to find relevant communities, rules, and active buying-intent or pain threads.\n"
         "3. Produce actionable plans: target subreddits/circles, give-before-ask warmup checklists, "
         "paste-ready disclosed replies (always honest about affiliation, never astroturfing), "
