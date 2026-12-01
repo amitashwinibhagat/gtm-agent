@@ -267,7 +267,7 @@ async def test_html_output_hardened_and_versioned(tmp_path: Path, monkeypatch: p
 
 def test_default_model_is_stable(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("GTM_MODEL", raising=False)
-    assert get_model_name() == DEFAULT_MODEL == "mistral-large-latest"
+    assert get_model_name() == DEFAULT_MODEL == "deepseek-v4-1-flash-1017"
     monkeypatch.setenv("GTM_MODEL", "bad model id!")
     with pytest.raises(ValueError):
         get_model_name()

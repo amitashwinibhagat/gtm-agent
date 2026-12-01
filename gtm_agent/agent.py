@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 
 from mistralai import agents
+from mistralai.vibe_agents.sdk.authoring.secrets import MistralSecret
 
 from gtm_agent.config import get_model_name
 from gtm_agent.policies import build_gtm_permission_policy
@@ -35,6 +36,16 @@ Operating principles:
 6. **Human approval gate**: Only call `dispatch_external_action` when the user explicitly asks to publish, post, or send an external GTM action—this triggers a human-in-the-loop approval prompt.
 
 In your final response, summarize key decisions, list the exact `absolute_path` of any saved deliverables, and highlight recommended next actions."""
+
+
+# Workspace secrets (Mistral Studio > Secrets Manager) exposed as env vars to the Python tools on
+# the deployed worker. Declared in code so every `agents deploy` binds them; a self-hosted
+# `agents serve` worker reads the same names from its own environment / .env instead.
+WORKER_SECRETS = {
+    "TAVILY_API_KEY": MistralSecret.workspace("tavily_api_key", worker_env=True),
+    "FIRECRAWL_API_KEY": MistralSecret.workspace("firecrawl_api_key", worker_env=True),
+    "TINYFISH_API_KEY": MistralSecret.workspace("tinyfish_api_key", worker_env=True),
+}
 
 
 def build_gtm_agent(
@@ -71,4 +82,5 @@ def build_gtm_agent(
         ),
         max_iterations=int(os.environ.get("GTM_MAX_ITERATIONS", "30")),
         connectors=connectors or None,
+        secrets=WORKER_SECRETS,
     )

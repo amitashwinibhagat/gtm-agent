@@ -99,6 +99,10 @@ To use the Mistral Studio browser UI (`https://chat.mistral.ai/managed-agents/gt
 - **Loops**: `GTM_MAX_ITERATIONS` (30), `GTM_SUBAGENT_MAX_ITERATIONS` (12), `GTM_MAX_CONCURRENT_SUBAGENTS` (4).
 - **Logs**: structured JSON events on stderr (`GTM_LOG_LEVEL`).
 
+## Cloud Secrets
+
+On Mistral Cloud the web backends read workspace secrets `tavily_api_key`, `firecrawl_api_key`, `tinyfish_api_key`, which are declared in `gtm_agent/agent.py` (`WORKER_SECRETS`) and bound on every `agents deploy`. The model defaults to `deepseek-v4-1-flash-1017` because the container has no `.env`.
+
 ## Tests
 
 ```bash

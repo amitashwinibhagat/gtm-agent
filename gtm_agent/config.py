@@ -68,7 +68,8 @@ def resolve_confined_path(base_dir: Path, relative_path: str) -> Path:
     return target_resolved
 
 
-DEFAULT_MODEL = "mistral-large-latest"
+# The deployed container has no .env, so this default is what Mistral Cloud runs.
+DEFAULT_MODEL = "deepseek-v4-1-flash-1017"
 _MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{1,127}$")
 
 
