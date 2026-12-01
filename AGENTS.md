@@ -37,7 +37,7 @@ goes out into the world.
 ### Permission policy (do not weaken)
 - **allow**: `agents.spawn` and every read-only tool (product, web, output reads).
 - **allow / ask**: `client.write_gtm_output` (ask under `--strict-approvals`).
-- **always ask**: `client.dispatch_external_action` and any unknown/future tool (`default="ask"`).
+- **always ask**: `client.dispatch_external_action` and any unknown/future tool (`default="ask"`), including Notion and Google Drive connector tools. Do not broadly allow-list connector operations.
 
 ## Deployment (Mistral Cloud) — current state
 
@@ -155,6 +155,12 @@ testimonials, or metrics; always disclose affiliation in community replies.
 
 ## Outputs & dispatch
 
+- The root agent declares Mistral connectors `notion` and `google_drive_mcp`, using the session user's
+  connection. The owner may need to connect or reauthorize them in Studio; enabled in a workspace is
+  not the same as authenticated for the session user. Connector tools default to human approval.
+  The root agent saves remotely on request after the asset writer prepares the draft. Ask for a
+  destination page/folder when unclear, never silently overwrite, and report confirmed links and
+  failures separately. These integrations are independent of the global pi Notion integration.
 - Deliverables go to `outputs/<slug>/` **inside whatever worker ran the tool**. On the cloud that is
   the container, so export with `uv run python main.py pull-outputs <session_id>`.
 - Overwrites keep the previous version in `outputs/<slug>/.history/`. HTML gets a no-network CSP;

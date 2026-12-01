@@ -15,6 +15,8 @@ def test_agent_configuration() -> None:
     assert main.agent.name == "gtm-orchestrator"
     assert main.agent.permission_mode == "auto"
     assert main.agent.permission_policy is not None
+    assert main.agent.permission_policy.default == "ask"
+    assert {c.connector_name for c in main.agent._resolve_harness(None).connectors} >= {"notion", "google_drive_mcp"}
     subagent_names = {s.name for s in main.agent.subagents}
     assert subagent_names == {
         "product-analyst",
