@@ -4,20 +4,20 @@
 - **URL:** https://entryledger.shop
 - **Tagline:** AP GST supplier invoice extraction and validation for Indian manufacturers (₹1.40/page flat; ₹1.20/page >40k/mo).
 - **Detected Stack:** unknown
+- **Source Git SHA:** `40f8aea148d5a787970a0182e7545742d8c45251`
+- **Synced At:** 2026-12-01T09:42:40Z
 
 ## Notes
 Checks arithmetic, GSTIN checksum, and tax consistency; flags exceptions to humans. Does not post directly into Tally/Busy/Zoho/SAP; outputs clean batch files; not GST-registered.
 
+## Compliance Rules
+- GST/tax: never guarantee filing accuracy, refunds, penalty avoidance, or compliance outcomes; it assists bookkeeping, it does not replace a CA.
+- Do not claim GSTN/government endorsement or certification unless documented in the repo.
+
 ## Documentation Files
-- `.impeccable.md`
-- `AGENTS.md`
 - `DESIGN.md`
 - `PRODUCT.md`
 - `README.md`
-- `.agents/skills/reddit-automation/SKILL.md`
-- `.commandcode/taste/taste.md`
-- `.workbuddy-ai/memory/2026-08-30.md`
-- `.workbuddy-ai/memory/MEMORY.md`
 - `app/entryledger/validators/data/MANIFEST.md`
 - `app/entryledger/validators/data/hsn_codes.txt`
 - `app/fixtures/external_db_sample.txt`
@@ -55,22 +55,28 @@ Checks arithmetic, GSTIN checksum, and tax consistency; flags exceptions to huma
 - `app/fixtures/valid_gstin/v06.txt`
 - `app/fixtures/web_real/README.md`
 - `audit/00-baseline.md`
-- `audit/01-security.md`
 - `audit/02-data-privacy.md`
 - `audit/03-reliability.md`
 - `audit/04-performance.md`
+- `audit/05-scalability.md`
+- `audit/06-maintainability.md`
+- `audit/07-testing.md`
+- `audit/08-cicd-supply-chain.md`
+- `audit/09-finops.md`
+- `audit/10-ux-a11y.md`
+- `audit/11-adoption.md`
 
 ## Recent Commits
+- `40f8aea fix(site,app): align /validation scan & GSTIN, site honesty, company GSTIN check, meter, and settings`
+- `044dd08 fix(supplier-checks): harden comparator, API limits, privacy/copy, and AGENTS.md`
+- `24875cd Publish Supplier Bill Checks early access`
+- `75d4bf9 Add workspace-gated supplier bill checks and staging qualification`
 - `00585e7 copy(site): update hosting disclosures to Google Cloud Mumbai (asia-south1)`
 - `b26c90b copy(site): remove AI-giveaway phrasing from core website pages`
 - `eb9be72 fix(site): style prepaid packs table on /pricing`
 - `fbf8716 feat(pricing): tiered prepaid page packs (₹1.25–₹3.00/page, all-in)`
 - `514b2a8 docs(AGENTS): correct stale facts — deploy/ toolchain, test counts, ship preflight, old box state`
 - `c085010 docs: old VM deactivated (stopped, disk and IP retained) after the Mumbai migration`
-- `74773a5 docs: correct AGENTS.md runtime and production facts; fit the 64 KiB instruction budget`
-- `01130bb docs: cutover complete — production now runs in entryledger-prod-in (Mumbai, [REDACTED_IP])`
-- `72622e8 docs: migration runbook and findings (new GCP account, Mumbai, cutover steps)`
-- `8c3c949 deploy: make production rebuildable from the repo (provision, restore, create, units, frozen runtime)`
 
 ## README Excerpt
 # EntryLedger
@@ -130,107 +136,6 @@ validation or a human confirmed it. We do not post into your ledger."
   run against the same origin in production. Local run steps:
   `docs/engineering/HANDOFF.md`.
 
-
-## Doc: `.impeccable.md`
-# EntryLedger — Design Context
-
-> Source of truth for all visual/UX work. Update in place; every future session reads this first.
-
-## Users
-
-**Primary buyer:** CFO / Accounts Head / factory owner at a mid-size Indian manufacturer
-(₹50Cr–₹1000Cr turnover), Tally Prime as system of record, paper-heavy suppliers.
-
-**Daily user (the one the UI is really for):** AP clerk / data-entry operator. Context:
-- High volume, time-pressured, repetitive. Measures success in invoices/hour.
-- Often on a 1366×768 laptop in a noisy accounts office, sometimes a shared desktop.
-- Not a software enthusiast. Does not read docs. Learns by doing.
-- Reads numbers, not paragraphs. Trust is earned by showing the source document.
-
-**Job to be done:** turn a stack of scanned supplier invoices into Tally-ready vouchers,
-without letting a wrong GSTIN or a broken total into the books.
-
-**Emotion to evoke:** *quiet certainty.* Not delight, not excitement. The feeling of a
-balanced ledger — the columns foot, the stamp lands, nothing is a surprise.
-
-## Brand Personality
-
-**Exact · Accountable · Unfussy**
-
-- **Exact** — numbers are numbers. Tabular figures, no rounded estimates, no hedging copy.
-- **Accountable** — every value shows where it came from and who signed off. Audit trail is a
-  design element, not a compliance footnote.
-- **Unfussy** — Indian business-tool pragmatism. No onboarding tour, no gamification, no
-  empty-state mascot. Say the thing, show the evidence, get out of the way.
-
-The product's promise is *"nothing wrong reaches Tally."* The interface must look like a
-thing that keeps promises: dense, dated, stamped, signed.
-
-## Aesthetic Direction
-
-**Direction: Deepened ledger metaphor.** Not retro-pastiche — the visual language of a
-well-kept Indian accounts ledger, rendered with modern precision.
-
-**Materials**
-- **Paper** `--paper: #faf8f3` is the base. Warm, never white, never pure anything.
-  Feint ruled lines (very low contrast) appear on large empty surfaces only.
-- **Ink** `--ink: #16211c` — a green-black, not a neutral black. Text sits *in* the paper.
-- **Ledger green** `--ledger: #1d6f4f` — the only "success" colour. Passage, closure, export.
-- **Marigold** `--marigold: #e09f3e` — attention, focus, the clerk's highlighter pen.
-- **Stamp red** `--stamp-red: #b3402f` — failure, review, the rubber stamp that blocks.
-
-**Signature devices (use sparingly, with intent)**
-- **Rubber stamps** — rotated −3° to −5°, double border, mono caps. Reserved for verdicts:
-  AUTO-EXPORT,
-
-[Truncated at 2500 characters]
-
-## Doc: `AGENTS.md`
-# AGENTS.md — EntryLedger
-
-Read this first. It is the durable briefing for any agent/session working in this
-repo. Deep detail lives in `docs/`; this file gives the map, the invariants, the
-commands, and the hard-won gotchas so you don't re-learn them the hard way.
-
-**Size discipline.** Loaded against a fixed instruction budget and once truncated at 64%,
-so the rules at the end were never read; dated narratives moved to `docs/engineering/HISTORY.md`.
-**Keep under 60 KB** (it is full): a new invariant displaces one, and *why* goes in `docs/`.
-
-## What this is
-
-AP invoice extraction for Indian manufacturers: scanned/photographed supplier
-invoice in → **checked entry out** (tiered packs, ₹1.25–₹3.00/page). Tally vouchers ship in every batch (a real Tally Prime import of the purchase-voucher
-set was recorded 2026-11-24) — an evidenced add-on, never the core promise; positioning
-lives in `docs/product/POSITIONING_2026-10-19.md`. Marketing + the 73-post blog are
-`entryledger.shop` (`site/`, static, no build step).
-
-**ICP (write all copy to this desk):** *"I run AP (accounts payable) invoice processing
-for a mid-size manufacturer in India."* CAs and CA WhatsApp groups are how we **reach**
-that desk, not the buyer; builders (`r/LocalLLM`) are not the buyer
-(`docs/product/ICP_CONSISTENCY_AUDIT_2026-09-12.md`).
-
-**THE accuracy contract (do not weaken, ever):**
-> Nothing enters the books unless it passes GST checksum + arithmetic validation,
-> or a human explicitly confirmed it.
-
-The validator spine (`app/entryledger/validators/orchestrator.validate_invoice`)
-is the **sole authority** on `AUTO_EXPORTED`. Every feature — the VLM, the OCR
-path, the extraction ladder, batch — can only change the *pass-rate* and the
-*bill*; none of them may bypass or soften the gate. If a change would let an
-unvalidated invoice auto-export, it is wrong.
-
-Workload shape: **throughput-trivial, accuracy-critical** (~2k invoices/day peak) —
-optimize accuracy and trust first, cost second (`docs/engineering/ARCHITECTURE.md`).
-
-## Repo layout
-
-| Path | What | Deps |
-|---|---|---|
-| `app/entryledger/` | Core: models, validators, extraction pipeline, CLI, export | **zero** (stdlib only, Python 3.11+) |
-| `app/entryledger/extraction/` | textlayer, anchors, agreement, preprocess, parse, prompt, ocr, vlm, batch, pipeline, layout, pageclass, cost, template (rung 1c), qr (rung 0), **doctype** (document-type evidence), **sourcing**, **holds** | lazy imports |
-| `app/entryledger/validators/` | gstin, hs
-
-[Truncated at 2500 characters]
 
 ## Doc: `DESIGN.md`
 ---
@@ -332,7 +237,7 @@ components:
 
 A modern rendering of an Indian accounts ledger — paper, green-black ink, rulings, perforations, rubber stamps — not retro pastiche. The console is furniture a clerk works in all day; marketing is the same book opened to the title pa
 
-[Truncated at 2500 characters]
+[Truncated: showing chars 0-2500 of 11081. Pass start_char=2500 to continue.]
 
 ## Doc: `PRODUCT.md`
 # Product
@@ -370,4 +275,4 @@ Second, equally binding: **ERP-agnostic workflow.** The batch is a register file
 - Ritual: AP clerk keys or reviews a queue; CFO cares at filing time. Downloading a batch does not post entries anywhere.
 - Surfaces in this repo: `site/` stati
 
-[Truncated at 2500 characters]
+[Truncated: showing chars 0-2500 of 5748. Pass start_char=2500 to continue.]

@@ -4,21 +4,68 @@
 - **URL:** https://klinote.one
 - **Tagline:** Free, open-source, local-only macOS clinical scribe for therapists with sentence-level transcript citations.
 - **Detected Stack:** Rust
+- **Source Git SHA:** `b496502d6a3672e7fc98dc157abd63b43442d65f`
+- **Synced At:** 2026-12-01T09:42:40Z
 
 ## Notes
 Nothing uploaded; refuses to invent unsaid details. Paid custom practice templates from $600 one-off (retired earlier $99/mo validation offer). Honest catch: working app, no pilot therapist/outcome data/EHR integration yet.
 
+## Compliance Rules
+- Clinical/health data (HIPAA context): never claim HIPAA compliance, certification, or BAA availability unless documented in the repo.
+- Never claim diagnostic, treatment, or clinical-outcome benefits; it is a documentation aid, not a medical device.
+- No patient stories, PHI, or invented therapist testimonials.
+
 ## Documentation Files
-- `AGENTS.md`
 - `DESIGN.md`
 - `PRODUCT.md`
 - `README.md`
-- `.commandcode/taste/taste.md`
-- `.commandcode/taste/taste/taste.md`
-- `.impeccable/critique/2026-09-11T16-05-02Z__apps-klinote-sources-review-reviewwindow-swift.md`
-- `.impeccable/critique/2026-09-15T15-35-48Z__apps-klinote-sources-review-reviewwindow-swift.md`
 - `apps/Klinote/Resources/demo-transcript.txt`
 - `apps/klinote-web/README.md`
+- `apps/klinote-web/public/robots.txt`
+- `apps/klinote-web/public/fonts/OFL.txt`
+- `apps/klinote-web/public/fonts/README.md`
+- `docs/compliance/PRIVACY.md`
+- `docs/design/SCREENS.md`
+- `docs/design/UX-FLOW.md`
+- `docs/design/UX-PLAN.md`
+- `docs/design/logos/README.md`
+- `docs/design/logos/klinote-wordmark.svg`
+- `docs/design/logos/preview.html`
+- `docs/engineering/ARCHITECTURE.md`
+- `docs/engineering/ASR.md`
+- `docs/engineering/LLM-BENCH.md`
+- `docs/engineering/RELEASING.md`
+- `docs/engineering/ADR/0001-rust-core-swift-shell.md`
+- `docs/engineering/ADR/0002-local-only-privacy-posture.md`
+- `docs/marketing/KLINOTE-ONE.md`
+- `docs/marketing/LANDING-COPY.md`
+- `docs/marketing/collateral/README.md`
+- `docs/marketing/collateral/SOURCES-AND-CLAIMS.md`
+- `docs/marketing/collateral/build-report.json`
+- `docs/marketing/collateral/build.py`
+- `docs/marketing/collateral/index.docx`
+- `docs/marketing/collateral/index.html`
+- `docs/marketing/collateral/index.pdf`
+- `docs/marketing/collateral/klinote-battle-cards.docx`
+- `docs/marketing/collateral/klinote-battle-cards.html`
+- `docs/marketing/collateral/klinote-battle-cards.pdf`
+- `docs/marketing/collateral/klinote-complete-pack.docx`
+- `docs/marketing/collateral/klinote-complete-pack.pdf`
+- `docs/marketing/collateral/klinote-fact-sheet.docx`
+- `docs/marketing/collateral/klinote-fact-sheet.html`
+- `docs/marketing/collateral/klinote-fact-sheet.pdf`
+- `docs/marketing/collateral/klinote-objection-handling.docx`
+- `docs/marketing/collateral/klinote-objection-handling.html`
+- `docs/marketing/collateral/klinote-objection-handling.pdf`
+- `docs/marketing/collateral/klinote-personas.docx`
+- `docs/marketing/collateral/klinote-personas.html`
+- `docs/marketing/collateral/klinote-personas.pdf`
+- `docs/marketing/collateral/klinote-positioning.docx`
+- `docs/marketing/collateral/klinote-positioning.html`
+- `docs/marketing/collateral/klinote-positioning.pdf`
+- `docs/marketing/collateral/klinote-sales-playbook.docx`
+- `docs/marketing/collateral/klinote-sales-playbook.html`
+- `docs/marketing/collateral/klinote-sales-playbook.pdf`
 
 ## Recent Commits
 - `b496502 klinote-web: require --site on deploys, record project rename`
@@ -119,174 +166,246 @@ belong in any section, and the app says so instead of dropping them.
 
 ![Copied, with the unfiled statements and completeness line st
 
-## Doc: `AGENTS.md`
-# AGENTS.md — Local Clinical Scribe
+## Doc: `docs/compliance/PRIVACY.md`
+# Privacy and data handling
 
-Read this first. It is the durable briefing for any agent or session working in
-this repo. Deep detail lives in `docs/`; this file gives the map, the
-invariants, the commands, and the gotchas.
+**This document is an engineering statement of intent, not legal advice.** It
+describes what the software does with data and what must be true before it is
+used with real patients. Compliance with HIPAA, GDPR, the UK GDPR, the
+Australian Privacy Act or any other regime is a separate assessment that has
+**not** been performed.
 
-## What this is
+## Data map
 
-**Klinote** — on-device ambient clinical documentation for macOS. A recording goes
-in; a structured, template-matched clinical note comes out, with every sentence
-traceable to what was said. Nothing leaves the Mac.
+| Data | Where it lives | Notes |
+|---|---|---|
+| Audio | A temporary WAV in the app's container while the note is written; deleted after success. On a failed capture, sealed into the recovery vault for up to 24 hours. | Never uploaded. The vault's audio is AES-GCM sealed. |
+| Recovery words | The recovery vault (`Recovery/*.segments`, sealed) | When recognition succeeded but drafting failed, the timed segments are kept sealed so a retry does not re-run the microphone. Removed after a successful retry, an explicit discard, or 24 hours. |
+| Transcript | SQLite (`transcripts.json`) in the local app database | Contains clinical content. |
+| Note | SQLite (`notes.json`) in the local app database | Contains clinical content and template structure. |
+| Encounter metadata | SQLite (`encounters`), including `patient_ref` | `patient_ref` is an opaque pseudonym. |
+| Audit log | SQLite (`audit_log`), append-only | Actor, action, subject, timestamp. No clinical content. |
+| Logs | Local stderr / shell logs | Must never contain clinical content or identifiers. |
 
-- **Public name:** Klinote. Internal crate names stay `scribe-*` (the same
-  convention as WriteAmp over `WriteAmpTyping`).
-- **Engine:** Rust, Cargo workspace under `crates/`. Complete and tested.
-- **Shell:** Swift/SwiftUI under `apps/Klinote/`. M1 complete: menu bar, recording
-  strip, review window with evidence margin, settings. Builds and launches.
-- **Status:** speech recognition is the system's `SpeechAnalyzer` (Klinote ships
-  no speech model; macOS may fetch its asset once), SQLCipher at rest, Quire on
-  device, sandboxed and notarized. Latest release is v0.1.7. Concierge validation is still outstanding, now recast to
-  therapists (`docs/product/PRODUCT-TRUTH.md`).
-- **Marketing site:** `apps/klinote-web/` — the public page at
-  [klinote.one](https://klinote.one). TanStack Start on Netlify, a separate
-  surface with a separate deploy. It is the only code in this repository allowed
-  to use the network, and it never sees patient data.
+Nothing on this list is transmitted anywhere. The Rust engine contains no
+network code (enforced in CI). The **only** inbound network in the product is the
+Swift shell's first-use download of the open-source note model it calls Quire
+(`quire.gguf`, from Hugging Face). Audio and notes never leave the Mac.
 
-**Design first.** Before changing anything visual in the *product*, read
-`PRODUCT.md`, `DESIGN.md` and `docs/design/UX-PLAN.md`. They are the source of
-truth; if product code disagrees with `DESIGN.md`, the code is wrong. The
-marketing site is a different surface: it follows the Pelmatech spec and
-`docs/marketing/LANDING-COPY.md`, and `DESIGN.md` does not govern it.
+Speech recognition uses the system's own model through `SpeechAnalyzer`. Klinote
+makes no request for it, but be precise about what that means: the **operating
+system** may fetch that speech asset on the user's behalf, once, through
+`AssetInventory`. So the honest claim is the narrow, checkable one — *Klinote
+contains no networking code outside the note-model download, and issues no
+request to obtain speech recognition* — rather than "no network, ever". The
+first-use download is also the only reason the app still carries the
+`com.apple.security.network.client` entitlement.
 
-## THE CONTRACTS (do not weaken, ever)
+## Identifiers
 
-**1. Local-only.**
-There is no networking code in the product, and there must never be one.
-No analytics, no crash reporting, no telemetry, no "anonymous usage stats". If a
-feature seems to need a network call, it is the wrong feature. This is the
-product's entire reason to exist.
+`Encounter::patient_ref` **must be an opaque pseudonym** — a random code minted
+per encounter. It must never be:
 
-**Scope, because the old wording was too broad.** This contract governs the
-product: `crates/` and `apps/Klinote/`. It does not describe the repository as a
-whole, and an earlier version of this paragraph saying "no networking code in
-this workspace" was false from the day `apps/klinote-web/` landed. The marketing
-site does use the network, in three named places: it hot-links its i
+- a name, initials, or any part of a name
+- 
 
-[Truncated at 2500 characters]
+[Truncated: showing chars 0-2500 of 7438. Pass start_char=2500 to continue.]
 
-## Doc: `DESIGN.md`
-# DESIGN.md — Klinote
+## Doc: `docs/design/SCREENS.md`
+# Screens from the jobs
 
-The durable visual system for Klinote. Product truth lives in `PRODUCT.md`; the
-direction and its contract live in `docs/design/UX-PLAN.md`.
+Sequence: `docs/design/UX-FLOW.md`.
+This file is the screen list. If a surface does not serve a named job, it
+does not ship.
 
-Written from the built world. Tokens below are the source of truth; if code and
-this file disagree, this file wins and the code is wrong.
+**Rule:** one job, one surface. The letter is not also the caseload. The
+strip is not also the note. Copy is not also file-in-the-EHR.
+
+**Still a hypothesis.** Zero interviews. A therapist who will not capture
+at all kills screens 2–3, not the letter.
 
 ---
 
-## The world
+## The jobs, and the screen each one owns
 
-**The clinical letter.** A note is a formal document addressed to the record:
-letterhead, ruled field grid, structure, marginal annotation, a signature block,
-a filing stamp. Klinote renders the generated note as that document and puts the
-evidence in the margin, where careful readers have always put it.
+| Job (when → so I can) | Screen | Primary action |
+|---|---|---|
+| First open: see I can check a sentence before a 2 GB wall | **S0 · Sample** | Click a sentence |
+| Client just left; get this hour in, in ten minutes | **S1 · Desk** | Dictate / type / record |
+| Recording *during* the session; client must see it | **S2 · Session lamp** | Stop |
+| Dictating *after*, empty room, mic on me | **S3 · Dictate lamp** | Stop |
+| Defend every sentence; kill an invented line; swap voices | **S4 · Letter** | Copy note |
+| Get it into the record I already use | **S5 · Copied** | Dismiss / next |
+| Find Tuesday’s note, not live in a register | **S6 · Earlier** | Open one letter |
 
-Two consequences that govern every decision:
+**Not a screen this round**
 
-1. **Brand lives in the document, not the chrome.** The letterhead rule, the
-   section tabs and the marginal marks carry identity. Toolbars, controls and
-   selection use the system accent, because a clinician's accessibility
-   preferences outrank our brand.
-2. **Nothing is decoration.** Every rule separates something; every mark refers
-   to something; every colour means something and is restated in words.
+| Job | Why not |
+|---|---|
+| Process note that cannot paste into the record | Adjacent, unbuilt, unasked. A second output on S4 later — not a home. |
+| Settings, templates, retention | Maintenance. Not the struggling moment. |
 
-## Colour
+The current app has **S1 as home, S2 as the only capture, and S4 + S6 fused into
+one window.** S0, S3 and S5 are not separate screens; the fusion is why it feels
+like an EHR.
 
-**Strategy: Restrained.** Neutrals carry the surface; one ink accent carries
-identity; two reserved semantic colours are used for nothing else.
+---
 
-Ground, text and selection resolve from macOS semantic colours so that light
-mode, dark mode, increased contrast and the user's accent preference all work
-without a second palette.
+## S0 — Sample
 
-| Token | Light | Dark | Use |
+**Job.** First-run wall: I need to see a letter before a download.
+
+**When.** First launch, or “show me again.”
+
+**On the page.** One progress note. Already filled. One line: *Click a
+sentence.* The words appear beside it. Copy is visible. A caption: *Sample
+text — not a real session. Nothing leaves this Mac.*
+
+**Not on the page.** Download progress. A legal essay. A list of sessions.
+A record button as the first thing.
+
+**States.** Clicked / not yet. Copy on sample is allowed (it teaches the
+path). Record and the “I will tell the client” tick live behind Record, not
+here.
+
+**Kills.** Setup sheet as first paint.
+
+---
+
+## S1 — Desk (home)
+
+**Job.** Core job, the first half: the client just left; I need this hour
+in.
+
+**When.** 14:52. Eight minutes. Not browsing.
+
+**On the page.** One question: *How is this session getting in?* Three
+peers, same size:
+
+1. **Dictate the note** — you talk, empty room.
+2. *
+
+[Truncated: showing chars 0-2500 of 6954. Pass start_char=2500 to continue.]
+
+## Doc: `docs/design/UX-FLOW.md`
+# UX flow — the hour after the session
+
+This is the flow we should have designed. The shipped shell is still a GP
+encounter browser with the nouns swapped. That is why it feels the same.
+
+Not code. Not tokens. The sequence a therapist lives.
+
+---
+
+## Who walks in
+
+It is 14:52. The client has just gone. The 15:00 is in the waiting room.
+They have eight minutes. They are not browsing a caseload. They are trying
+to get *this hour* into the record without staying until 19:00, and without
+a recording of that room existing on a US disk.
+
+They have already tried Upheal or Mentalyc. Something in the draft was not
+said. They quit because the audio left, not because the editor was ugly.
+
+They may refuse to record the session at all. That is not an edge case. It
+is the default in a lot of rooms. If the product’s first gesture is a red
+record lamp, we have already picked the wrong job.
+
+Pain, in order:
+
+1. I have to write this note before the next person sits.
+2. I will not send this session to a vendor.
+3. I will not sign a sentence the client did not say — especially risk.
+4. Recording *during* the hour may be forbidden, or it changes the work.
+
+What they do not have: an EHR census to manage, a GP SOAP, a waiting room
+of 28 six-minute slots, a need to “search consults.”
+
+---
+
+## What is wrong with the thing on screen today
+
+The window is three columns: a list of encounters, a clinical letter, an
+evidence margin. That is an EHR. It is the right object *after* there is a
+note. It is the wrong place to *start*.
+
+Home is a caseload. The job is one session, now.
+
+Record is the hero. For this person, record is the ethically hardest path.
+
+Paste is a clipboard icon and a sheet that still asks for `CLINICIAN:` /
+`PATIENT:` lines. After a session they do not have a transcript. They have
+ten minutes of their own voice, or a paragraph they typed.
+
+The letter is still a filed document you inspect. The job is: check it did
+not invent, then copy. Inspection is the whole product, but it is parked in
+a side column.
+
+First-run still looks like medical software that needs a 2 GB download
+before it will talk to you.
+
+Renaming “consult” to “session” does not touch any of that.
+
+---
+
+## The flow (four moments)
+
+### 0. First run — prove the hire in thirty seconds
+
+They open Klinote. They see **one progress note**, already on the page.
+Not a setup wall. Not a download. Not an empty caseload.
+
+One instruction, on the note: **Click a sentence.**
+
+They click. The words that produced it appea
+
+[Truncated: showing chars 0-2500 of 6903. Pass start_char=2500 to continue.]
+
+## Doc: `docs/design/UX-PLAN.md`
+# UX Plan — Klinote
+
+**Shape brief + direction contract.** Surface: the macOS app shell and its first
+authoritative surface, the note review window.
+
+Status: code-led build (no image generation in this harness → the comp round is
+skipped by contract, not by drift). Ambition is carried by the direction
+contract below.
+
+- Product truth: `PRODUCT.md`
+- Visual system: `DESIGN.md`
+- Engine: `README.md`, `docs/engineering/ARCHITECTURE.md`
+
+---
+
+## 1. The direction roll
+
+Run against the Impeccable catalog. Required on a new visual world; it exists so
+that every run does not converge on the same category default.
+
+- **Seed key:** `4a273941`
+- **Assigned:** candidate **4** of my own grounded list (below)
+- **Chose:** candidate 4, built as presented.
+
+### My grounded list, ordered by resonance
+
+Seven visual systems drawn from the audience's own world — clinical
+documentation's graphic and screen traditions — each joined to a concrete
+first-surface expression.
+
+| # | Direction | Material world | First surface |
 |---|---|---|---|
-| `ground.desk` | `windowBackgroundColor` | — | Window chrome, sidebar, toolbar |
-| `ground.document` | `textBackgroundColor` | — | The note plane |
-| `ground.margin` | `underPageBackgroundColor` | — | Margin column |
-| `ground.recessed` | `controlBackgroundColor` | — | Inputs, non-selected rows |
-| `rule.hairline` | `separatorColor` | — | Module borders, field rules, graticule |
-| `text.primary` | `labelColor` | — | Note body, headings |
-| `text.secondary` | `secondaryLabelColor` | — | Field labels, metadata |
-| `text.tertiary` | `tertiaryLabelColor` | — | Placeholders, disabled |
-| `accent.control` | `controlAccentColor` | — | Selection, focus rings, standard controls |
-| **`ink`** | `#16324F` | `#9CC3E5` | Letterhead rule, section tabs, document headings |
-| `ink.rule` | `#16324F` @ 22% | `#9CC3E5` @ 28% | The 2 pt letterhead rule |
-| **`record`** | `#C0392B` | `#FF6B5E` | The act of recording — lamp, trace, strip border. Nothing else, ever |
-| **`caution`** | `#A86400` | `#FFB340` | Something a clinician
+| 1 | **The Dictaphone** | Olive-grey transport, tactile rocker keys, tape counter, single red record lamp | The recording strip: a mechanical deck you can trust at a glance |
+| 2 | **The reading room (PACS lightbox)** | Dark room, greyscale plates on black, measurement rules, cine transport | Evidence review: note and source side by side in a darkened field |
+| 3 | **The observation chart** | Ruled graph paper, plotted series, early-warning colour bands, plotted-in-ink conventions | The trend/measurement blocks inside the note |
+| 4 | → **The clinical letter** | Letterhead block, ruled field grid, small-caps field labels, marginal annotations, signature and countersignature rules, a filed stamp | **The note itself as a working document**, with evidence in the margin |
+| 5 | **The kardex** | Dense ruled time grid, initial boxes, drug rows | The completeness and medication blocks |
+| 6 | **The theatre checklist** | Pause points, read-aloud rhythm, tick columns | Consent and recording ritual |
+| 7 | **The specimen label** | Small caps, technical codes, stable identifiers | The audit trail |
 
-[Truncated at 2500 characters]
+Candidate 4 is the honest fourth choice: the more resonant worlds (the
+machine that listens, the room where evidence is read) are stronger *stories*,
+but they are surfaces, not durable systems. The clinical letter is the only one
+of the seven that can carry navigation, quiet and dense content, every
+interaction state, and a substantially different future su
 
-## Doc: `PRODUCT.md`
-# Product
-
-<!-- impeccable:product-schema 1 -->
-
-## Platform
-
-macos
-
-## Stack
-
-Swift/SwiftUI shell over a Rust core (Cargo workspace in `crates/`), linked as a
-static library through a hand-written C ABI. Project generated with XcodeGen.
-The Rust engine contains no networking code (see `docs/engineering/ADR/0002`).
-The Swift shell's only network action is a first-use download of the open-source
-note model it calls Quire; audio and notes never leave the Mac. Speech
-recognition uses the system's own `SpeechAnalyzer`, so listening needs no
-download at all.
-
-## Users
-
-**Primary:** therapists, psychologists, psychiatrists in cash-pay or two-room
-practices. Mac already on the desk. The note *is* the record. A session on a
-US vendor’s disk is a hard no — ethics, licence, or law.
-
-**Also:** someone who tried Heidi / Mentalyc / Upheal, got an invented finding,
-and quit because of the cloud, not the editor. A room where the recording is
-not allowed to leave the building (some EU, forensic, high-profile).
-
-**Not:** GPs who are fine with Heidi Free. Dentists, vets, physios as a product
-line. Anyone whose objection to a cloud scribe was the editor.
-
-Canonical statement: the positioning block in `docs/product/PRODUCT-TRUTH.md`.
-
-## Product Purpose
-
-Turn a session (recorded, or dictated after) into a progress-note draft the
-therapist can stand behind, entirely on their Mac. They review, correct and
-sign; the machine never signs, never invents, never silently drops.
-
-Success is a note they would have written, in less time than writing it, every
-sentence cited to words that were said. If the draft puts words in the
-client’s mouth, or reviewing it takes longer than typing, the product has
-failed regardless of how good the transcription was.
-
-## Positioning
-
-> The session stays in the room. The note still gets written.
-
-Not transcription. Not a cheaper Mentalyc. The product is:
-
-- **the room** — audio never leaves the Mac; there is no US vendor in the session;
-- **the citation** — every sentence shows the words that produced it; quotes
-  that are not in the transcript do not enter the note;
-- **the progress note** — DAP / BIRP / their form, not a SOAP dump;
-- **the refusal to invent** — no feeling, risk, or finding the client did not name;
-- **the last mile** — copy, then paste into the record they already use.
-
-## Operating Context
-
-An examination room. The clinician is sitting with a patient, or has just
-finished with one and has three minutes before the next. The Mac is o
-
-[Truncated at 2500 characters]
-
-## Doc: `.commandcode/taste/taste.md`
-# Taste
-See [taste/taste.md](taste/taste.md)
+[Truncated: showing chars 0-2500 of 18882. Pass start_char=2500 to continue.]

@@ -88,4 +88,5 @@ def test_snapshot_sync_and_fallback(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     )
     fallback = scan_product(missing_entry)
     assert fallback["source"] == "snapshot"
-    assert "Ships faster." in fallback["snapshot_markdown"]
+    assert "Ships faster." in fallback["snapshot_summary"]
+    assert "readme excerpt" in {sec["section"] for sec in fallback["snapshot_sections"]}

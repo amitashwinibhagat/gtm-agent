@@ -4,61 +4,56 @@
 - **URL:** https://orderdesk.space
 - **Tagline:** WhatsApp order book and web dashboard for Indian Instagram and WhatsApp resellers (₹499/mo early, then ₹999/mo).
 - **Detected Stack:** unknown
+- **Source Git SHA:** `3c139da1a06cbcd2f5e8f4d0e320c228be3c61b3`
+- **Synced At:** 2026-12-01T09:42:40Z
 
 ## Notes
 Hindi/English WhatsApp commands (PAID 104 / भुगतान 104), Meta template payment reminders, nightly digest. AI never marks orders paid without seller confirmation.
 
 ## Documentation Files
-- `AGENTS.md`
-- `DEPLOY_RUNBOOK.md`
 - `DEVELOPMENT_PLAN.md`
-- `GCP_SETUP.md`
-- `OCR_SETUP.md`
 - `OUTREACH.md`
 - `PRODUCT_SCREENS.md`
 - `README.md`
-- `SECURITY.md`
-- `.agents/skills/analyze-feature-requests/SKILL.md`
-- `.agents/skills/build-dashboard/SKILL.md`
-- `.agents/skills/instrument-product-analytics/SKILL.md`
-- `.agents/skills/instrument-product-analytics/references/COMMANDMENTS.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-android.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-angular.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-astro-hybrid.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-astro-ssr.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-astro-static.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-astro-view-transitions.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-django.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-expo.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-fastapi.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-flask.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-laravel.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-next-app-router.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-next-pages-router.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-nuxt-3-6.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-nuxt-4.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-php.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-python.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-react-native.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-react-react-router-6.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-react-react-router-7-data.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-react-react-router-7-declarative.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-react-react-router-7-framework.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-react-tanstack-router-code-based.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-react-tanstack-router-file-based.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-ruby-on-rails.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-ruby.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-sveltekit.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-swift.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-tanstack-start.md`
-- `.agents/skills/instrument-product-analytics/references/EXAMPLE-vue-3.md`
-- `.agents/skills/instrument-product-analytics/references/android.md`
-- `.agents/skills/instrument-product-analytics/references/angular.md`
-- `.agents/skills/instrument-product-analytics/references/astro.md`
-- `.agents/skills/instrument-product-analytics/references/configuration.md`
-- `.agents/skills/instrument-product-analytics/references/django.md`
-- `.agents/skills/instrument-product-analytics/references/dotnet.md`
-- `.agents/skills/instrument-product-analytics/references/elixir.md`
+- `audit/00-baseline.md`
+- `audit/02-data-privacy.md`
+- `audit/03-reliability.md`
+- `audit/04-performance.md`
+- `audit/05-scalability.md`
+- `audit/06-maintainability.md`
+- `audit/07-testing.md`
+- `audit/08-cicd-supply-chain.md`
+- `audit/09-finops.md`
+- `audit/10-ux-a11y.md`
+- `audit/11-adoption.md`
+- `audit/12-distribution.md`
+- `audit/13-revenue.md`
+- `audit/14-roadmap.md`
+- `audit/15-p0-remediation-plan.md`
+- `audit/16-p0-implementation-record.md`
+- `audit/README.md`
+- `audit/_coordination.md`
+- `audit/evidence/experiments/e1-onboarding-and-erasure.out.txt`
+- `audit/evidence/experiments/e11-login-binding.out.txt`
+- `audit/evidence/experiments/e16-writeceiling.out.txt`
+- `audit/evidence/experiments/e17-firstrun.out.txt`
+- `audit/evidence/experiments/e18-selfforward.out.txt`
+- `audit/evidence/experiments/e2-parser-fuzz.out.txt`
+- `audit/evidence/experiments/e3-schema-drift.out.txt`
+- `audit/evidence/experiments/e4-razorpay-webhook.out.txt`
+- `audit/evidence/experiments/e5-perf.out.txt`
+- `audit/evidence/experiments/e9-cancel-lockout.out.txt`
+- `audit/evidence/scanners/scratch-copy-missing-tracked-files.txt`
+- `audit/evidence/tests/baseline-gates-summary.txt`
+- `audits/2026-08-e2e-claims/REPORT.md`
+- `audits/2026-08-website/REPORT.md`
+- `audits/2026-11-visual-pass/README.md`
+- `bot/README.md`
+- `brand/README.md`
+- `brand/app-icons/dark/ICON-COMPOSER.md`
+- `brand/app-icons/dark/RATIONALE.md`
+- `brand/app-icons/frosted/ICON-COMPOSER.md`
+- `brand/app-icons/frosted/RATIONALE.md`
 
 ## Recent Commits
 - `3c139da docs(audit): 2026-11 audit reports, evidence and the P0 remediation record`
@@ -180,129 +175,6 @@ Session tokens are hashed at rest, login codes are bound to the requesting
 browser, order queries are seller-scoped by the data layer, and the dashboard CSP
 is nonce-based. Nightly backups are l
 
-## Doc: `AGENTS.md`
-# orderdesk: Agent Overview
-
-**Reconciled 20 Nov 2026.** The VM's HEAD tracks `origin/master` (`reconcile_remote_git` in `deploy.sh` keeps it there; its working tree still lags for files that are not in a deployed tree, e.g. this file, until the VM pulls); bot, dashboard and OCR active; live phone CONNECTED/CLOUD_API/GREEN. Billing is production-proven (one real ₹499 charge, 2 Nov). Since the 5 Nov pass: Login is in the top nav on every marketing page, every CTA opens WhatsApp instead of collecting a lead, and the bot honours STOP/START. The 20 Nov pass was visual and copy only: every marketing page and every dashboard screen was rendered with Playwright at four widths and fixed against one design language (see `audits/2026-11-visual-pass/README.md`). Unresolved items below are not claims of approval or completion.
-
-## What it is
-
-WhatsApp order desk for Indian Instagram/WhatsApp resellers. Forward a chat message and the order is captured. One-word commands (PAID 104 / भुगतान 104) update status. Auto-reminders via approved Meta templates, a nightly digest, and a web dashboard.
-
-**Pricing:** ₹499/mo pilot (first 500 sellers, locked) then ₹999/mo GA. **7×24h free trial**, then lock until Razorpay Autopay. No grace day.
-**Templates:** 42 APPROVED (payment/digest/buyer-reply/trial v1/trial v2/retry × 7) plus `subscriptionactivatedv1` and `trialpausedv1` submitted 9 Nov 2026 and PENDING. Live WABA holds 57 incl. an unused `hello_world` sample.
-**Legal entity:** DATADAB LLP, LLPIN AAD-9765.
-
----
-
-## Architecture
-
-Single GCP e2-micro (us-central1), Caddy fronting three hosts:
-
-```
-orderdesk.space      -> website/      (static)
-wa.orderdesk.space   -> bot :8080     (Fastify, Node 22, node:sqlite)
-app.orderdesk.space  -> dashboard :3001 (Next.js 16.4.4, React 19, custom CSS)
-                        ocr :8081      (RapidOCR, localhost only)
-SQLite /var/lib/orderdesk/orders.db (WAL, shared by both processes)
-```
-
-Security: IAP-only SSH, no public SSH port, HTTPS via Caddy auto-cert, OCR bound to 127.0.0.1 with a shared token.
-
----
-
-## Stack
-
-| Layer | Choice |
-|---|---|
-| Bot | Node 22, TypeScript, Fastify |
-| DB | SQLite via `node:sqlite` (no native modules, one file to back up) |
-| Dashboard | Next.js 16.4.4, React 19, custom CSS (no Tailwind) |
-| WhatsApp | Meta Cloud API, Graph v25.0 |
-| Payments | Razorpay Subscriptions (India only) |
-| Email | Mailgun, `mail.datadab.com` |
-| Auth | WhatsApp-code login (no SMS cost) |
-
----
-
-## Layout
-
-```
-bot/src/          serve
-
-[Truncated at 2500 characters]
-
-## Doc: `DEPLOY_RUNBOOK.md`
-# orderdesk bot + dashboard — Deployment Runbook (self-hosted, OSS stack)
-
-**Stack:** Node.js + SQLite (better-sqlite3) + Fastify bot + Next.js dashboard,
-one Linux VM behind Caddy. No Supabase, no Vercel, no paid platform services.
-
-**VM options:**
-- **GCP Always-Free e2-micro** — recommended, see `GCP_SETUP.md` for the exact commands, then continue at §1 below
-- Any ~€4 VPS (Hetzner etc.) if you outgrow the free tier
-
-## 1 · VM setup (~15 min)
-```bash
-# Node 20
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt install -y nodejs git caddy
-sudo mkdir -p /var/lib/orderdesk && sudo chown $USER /var/lib/orderdesk
-git clone <your-repo> ~/orderdesk && cd ~/orderdesk
-
-# Bot
-cd bot && npm ci && cp .env.example .env   # fill in per §2 below
-
-# Seed your pilot seller (idempotent)
-DATABASE_PATH=/var/lib/orderdesk/orders.db npm run seed -- "+9198xxxxxx" "Shop Name"
-cd ..
-
-# Dashboard
-cd dashboard && npm ci && cp .env.example .env.local  # point DATABASE_PATH at the same file
-npm run build
-```
-
-## 2 · Meta WhatsApp Cloud API
-### 2a · App & numbers
-1. developers.facebook.com → Create App → Business → add WhatsApp product
-2. WhatsApp → API Setup: note **Phone number ID**
-3. App Settings → Basic: copy **App secret**
-4. Webhooks come after first boot (§3)
-
-### 2b · Permanent token (⚠️ 24h tokens die mid-pilot)
-1. business.facebook.com → Business Settings → Users → System Users → Add
-2. Grant your app **whatsapp_business_messaging**
-3. Generate token (never expires) → put in `bot/.env` as `WHATSAPP_TOKEN`
-
-### 2c · Message templates (⚠️ REQUIRED for reminders/digests)
-Buyers never message the bot, so buyer-facing sends MUST be approved templates
-or Meta rejects them (error 131047). Create & submit in WhatsApp Manager:
-
-**paymentreminderv1** (Utility · English)
-```
-{{1}} नमस्ते! Order {{2}} from {{3}} — {{4}} is awaiting payment.
-Pay via UPI: {{5}}
-Reply here if any questions.
-```
-**paymentreminderv1_hi** (Utility · Hindi)
-```
-नमस्ते {{1}}! आपका ऑर्डर {{2}} ({{3}}) — {{4}} भुगतान बाकी है।
-UPI से भुगतान करें: {{5}}
-कोई सवाल हो तो यहीं रिप्लाई करें।
-```
-Variable order in code (`bot/src/orders.ts`, `dashboard/app/api/remind`):
-`[customer_name, "#ref", shop_name, amount, upi_id]`.
-
-**dailydigestv1** (Utility · English) — nightly summary to the SELLER
-```
-📋 {{1}}
-New orders: {{2}} · Collected: {{3}}
-Unpaid: {{4}} orders ({{5}}), oldest {{6}}h.
-Reply LIST for details or REMIND <order#> to nudge buyers.
-```
-Variable order: `[shop+date, newOrders, collec
-
-[Truncated at 2500 characters]
-
 ## Doc: `DEVELOPMENT_PLAN.md`
 # Development Plan — DM Order Desk for WhatsApp Sellers
 **Codename:** `orderdesk` · **Verdict:** Needs validation → manual pilot first (7.0) · **Owner:** Amit · **Created:** 2026-08-22
@@ -338,73 +210,116 @@ Per validate-idea: sell the outcome manually before automating.
 sellers(id, wa_number, name, plan, razorpay_sub_id, timezone)
 orders(id, s
 
-[Truncated at 2500 characters]
+[Truncated: showing chars 0-2500 of 5089. Pass start_char=2500 to continue.]
 
-## Doc: `GCP_SETUP.md`
-# orderdesk on GCP Always-Free (e2-micro) — condensed setup
+## Doc: `OUTREACH.md`
+# Outreach Kit — orderdesk (pilot recruitment v2)
+**Goal:** 500 sellers paying ₹499/mo. The bot is built and deployed — you're selling
+a working tool with white-glove support, not a promise. Every CTA points at the
+landing page waitlist form (`yourdomain.in`) or a direct `wa.me` chat.
 
-Oracle alternative. One e2-micro VM runs bot + dashboard + Caddy per DEPLOY_RUNBOOK.md.
-**Cost: ₹0 forever** if you stay on the Always-Free SKU.
+**Voice rules (from cold-email skill):**
+- Lead with *their* world, not your product. "You/आप" dominates.
+- One ask per message, low friction ("wanna try it on your next order?")
+- Specifics beat adjectives: "₹1,850 from Priya" not "track orders easily"
+- Hinglish is correct here — write like sellers actually text
 
-## 0 · Know the limits (so nothing surprises you)
-- Always-Free `e2-micro` is **US regions only**: `us-central1` / `us-east1` / `us-west1`
-  (fine — sellers never notice; the bot acks webhooks instantly)
-- 1 GB RAM → we add swap below
-- ~1 GB/mo egress → set the billing alert in step 1; pilot traffic lands well under
-- Needs a billing account (card) — the e2-micro itself bills ₹0; alerts catch any drift
+---
 
-## 1 · Project & guardrails
-```bash
-gcloud projects create orderdesk-prod --name="orderdesk"
-gcloud config set project orderdesk-prod
-gcloud billing projects link orderdesk-prod --billing-account=<BILLING_ID>
+## 1 · Telegram/Facebook group post (Hinglish)
+> Sellers — quick question: रात को 11 बजे तक पता होता है कि आज के कितने payments
+> pending हैं? Exact names के साथ?
+>
+> If that takes scrolling/chai-पे-चर्चा, I built something small:
+>
+> 📩 Buyer का order message अपने orderdesk number पर **forward** करो — done
+> ✅ PAID 104 / SHIP 104 — one word, order updated
+> 🔔 24 घंटे से पुराने unpaid orders पर buyer को automatic UPI reminder
+> 📋 हर रात 9:30 पर full हिसाब आपके WhatsApp पर
+>
+> No app, no spreadsheet. Setup 5 min. First 500 sellers get ₹499/mo locked forever
+> (बाद में ₹999). I'm taking only 5 so each gets proper hand-holding.
+>
+> Interested? Drop your number → [link] or DM.
 
-# Budget alarm so you NEVER pay silently
-gcloud billing budgets create \
-  --billing-account=<BILLING_ID> \
-  --display-name="orderdesk-alert" \
-  --budget-amount=100INR \
-  --threshold-rule=percent=0.5 --threshold-rule=percent=1.0
+## 2 · Pure Hindi variant (for Devanagari-first groups)
+> रीसेलर्स के लिए एक छोटा टूल बनाया है:
+>
+> ग्राहक का ऑर्डर मैसेज WhatsApp पर फॉरवर्ड कीजिए — नाम, नंबर, रकम अपने-आप दर्ज।
+> "PAID 104" लिखिए तो स्टेटस अपडेट। 24 घंटे से unpaid ऑर्डर पर ग्राहक को अपने-आप
+> UPI रिमाइंडर। रात में पूरे दिन का हिसाब।
+>
+> कोई ऐप नहीं, कोई रजिस्टर नहीं — सब आपके WhatsApp में। ₹499/महीना (पहले 500
+> सेलर्स, हमेशा के लिए यही रेट)। ज़्यादा जानकारी: [link]
+
+## 3 · Personal DM to a seller you've actually seen (highest reply rate)
+> Hi <name> — saw your <kurti/saree/bakery> page, the <specific piece> collection
+> was lovely.
+>
+> Random question: how do you keep track of who's paid and who hasn't? Asking
+> because I built a tiny WhatsApp tool for exactly that — forward the order, one
+> word to mark paid, buyers get gentle UPI reminders automatically.
+>
+> Trying it on your next real order takes 5 minutes and costs nothing to test.
+> Want me to set you up?
+
+*Why this works: the observation is theirs, the ask costs them nothing, and
+"your next real order" makes testing concrete instead of hypothetical.*
+
+## 4 · Reddit follow-up — r/SomebodyMakeThis thread 1vsv7at
+> Update from the person building this: the automated v
+
+[Truncated: showing chars 0-2500 of 4780. Pass start_char=2500 to continue.]
+
+## Doc: `PRODUCT_SCREENS.md`
+# Product Plan — Screen by Screen · `orderdesk`
+**Companion to:** DEVELOPMENT_PLAN.md · **Skills applied:** `frontend-design` (anthropics), `ux-designer`, `whatsapp-automation`
+
+Two surfaces, two jobs:
+1. **WhatsApp chat** — the seller's *primary* UI. Most days they never open the web app.
+2. **Web dashboard** (mobile-first Next.js) — for when chat isn't enough: history, filters, money views.
+
+## Visual Direction — "Railway Ticket"
+Indian sellers read status at a glance from railway tickets/PNR boards: dense, stamped, unambiguous. That's the vernacular: ticket-chip statuses, marigold accents, bilingual labels.
+
+**Tokens**
+| Token | Value | Use |
+|---|---|---|
+| `--board` | #0F2E2B | Deep platform-board green — dashboard header/hero |
+| `--paper` | #FAF8F4 | Content background (warm, ledger-like) |
+| `--marigold` | #E8A13A | Primary action, unpaid alerts |
+| `--paid` | #1F7A5C | PAID chip |
+| `--sent` | #3E6B8C | SHIPPED chip |
+| `--alert` | #C24545 | Cancelled / failed |
+| Display type | Baloo 2 (700) | Headers, big numbers — Devanagari-friendly |
+| Body/UI + Hindi | Noto Sans (+ Noto Sans Devanagari) | All text; EN/HI toggle everywhere |
+
+**Signature element:** status chips rendered as *ticket stubs* (dashed perforation edge): `● PAID` reads like a confirmed reservation. Same chips appear in WhatsApp digest messages (as unicode-styled text) so the mental model carries across surfaces.
+**Rules:** amounts always in ₹ with Indian digit grouping (₹12,450) · every screen works one-handed on a ₹8K Android · Hinglish microcopy where it's natural ("3 orders pending payment").
+
+---
+
+## Surface A · WhatsApp Conversation Spec (the real "screens")
+Message flows, not pages. Each gets a fixed format the seller learns once.
+
+### A1 · Order confirmation reply (bot → seller, instant)
 ```
-
-## 2 · The VM
-```bash
-gcloud compute instances create orderdesk \
-  --zone=us-central1-a \
-  --machine-type=e2-micro \
-  --image-family=ubuntu-2204-lts --image-project=ubuntu-os-cloud \
-  --boot-disk-size=30GB \
-  --tags=orderdesk
-
-# Firewall: web only
-gcloud compute firewall-rules create orderdesk-web \
-  --allow=tcp:80,tcp:443 --target-tags=orderdesk
-# SSH via IAP (no public SSH port at all)
-gcloud compute firewall-rules create allow-ssh-iap \
-  --allow=tcp:22 --source-ranges=35.235.240.0/20 --target-tags=orderdesk
-
-gcloud compute instances add-metadata orderdesk \
-  --metadata=enable-oslogin=TRUE
+✅ Order #104 captured
+Customer: Priya (via fwd)
+Items: 2× kurti (M), 1× dupatta
+Amount: ₹1,850 — PENDING
+Reply: PAID 104 / SHIP 104 / CANCEL 104
 ```
+- **Job:** confirm the parse. One-word corrections accepted ("no, 1850" → bot re-confirms).
+- Unparsable forward → "I couldn't read this one. Send as: NEW ORDER, item, amount" (coaching, never silent failure).
 
-## 3 · First boot: swap + updates
-```bash
-gcloud compute ssh orderdesk --zone=us-central1-a --tunnel-through-iap
+### A2 · Status command replies
+`PAID 104` → `💰 #104 Priya marked PAID · ₹1,850 today` (+ running day total after 1st payment).
+`LIST` → compact list grouped by status, ≤10 lines, truncated with "…see all in dashboard".
 
-sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
-sudo mkswap /swapfile && sudo swapon /swapfile
-echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
-sudo sysctl vm.swappiness=10
-sudo apt update && sudo apt full-upgrade -y
+### A3 · Payment reminder (bot → buyer, via approved utility template)
 ```
-Then continue from **DEPLOY_RUNBOOK.md §1** (Node 20, git clone, seed, build).
+Namaste Priya 🙏
+Your order #104 from [Sel
 
-## 4 · DNS + Caddy
-- Add A records: `wa.yourdomain.in` and `app.yourdomain.in` → the VM's external IP
-  (`gcloud compute instances describe orderdesk --zone=... --format='get(networkInterfaces[0].accessConfigs[0].natIP)'`)
-- Caddyfile exactly as runbook §4 — Caddy fetches HTTPS certs automatically.
-  Note: Meta requires HTTPS for webhook callbacks — don't skip DNS first.
-
-## 5 · Ops note
-
-[Truncated at 2500 characters]
+[Truncated: showing chars 0-2500 of 6419. Pass start_char=2500 to continue.]

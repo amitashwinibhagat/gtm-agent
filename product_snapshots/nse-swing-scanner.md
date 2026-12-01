@@ -4,37 +4,39 @@
 - **URL:** https://nse-swing-scanner.netlify.app
 - **Tagline:** Zero-cost serverless Nifty 500 swing-trade screener with 7 fail-closed gates and a public track-record report card.
 - **Detected Stack:** unknown
+- **Source Git SHA:** `4be6562b9a8eb0d082a0155317403538c4e11250`
+- **Synced At:** 2026-12-01T09:42:40Z
 
 ## Notes
 Free experimental product; publishes 5/10/20-day outcomes including losses. Not investment advice / not a registered research analyst.
 
+## Compliance Rules
+- SEBI: not a registered investment adviser or research analyst — never give buy/sell recommendations, tips, or target prices.
+- Never promise or imply returns, win rates, or accuracy; include 'Not investment advice. Markets carry risk.' on any public copy.
+- No backtest numbers unless they come verbatim from the repo with their caveats.
+
 ## Documentation Files
-- `AGENTS.md`
 - `CHANGELOG.md`
 - `CONTRIBUTING.md`
 - `FIXES.md`
 - `PRODUCT.md`
 - `PROJECT_REVIEW.md`
 - `README.md`
-- `SECURITY.md`
-- `.commandcode/taste/taste.md`
-- `.commandcode/taste/taste/taste.md`
-- `.impeccable/critique/2026-09-08T13-46-01Z__frontend-src-app-jsx.md`
 - `backend/README.md`
 - `backend/requirements-dev.txt`
 - `backend/requirements.txt`
 
 ## Recent Commits
-- `29749aa docs: bring AGENTS.md up to date with the 1.8.2 scoring + scheduler pass`
-- `f353606 test: remove the scheduler probe after a successful live run`
-- `f8630ed Scan update: 2026-11-09 11:45 UTC`
-- `e5b5909 test: one-shot scheduler probe at 11:43 UTC (+ client_payload.force)`
-- `538834f docs: sync AGENTS.md, backfill the missing W45 digest, fail loudly on band drift`
-- `52ca268 fix digest bands, split the payload, correct the public methodology page`
-- `8c70c8a tracker: re-score history onto the current score scale`
-- `394b459 Scan update: 2026-11-09 10:32 UTC`
-- `e8d6394 scheduler: use the repository_dispatch endpoint`
-- `af1eb6b Scan update: 2026-11-09 07:24 UTC`
+- `4be6562 1.8.3: signal accuracy, penalty recovery, regime-aware forecasts`
+- `a742ccd Scan update: 2026-11-30 03:34 UTC`
+- `68ce08b Performance update: 2026-11-28 12:46 UTC`
+- `6337d26 Scan update: 2026-11-27 10:33 UTC`
+- `a70869e Scan update: 2026-11-27 03:34 UTC`
+- `2a3d830 Scan update: 2026-11-26 10:33 UTC`
+- `4b6c92b Scan update: 2026-11-26 03:33 UTC`
+- `999fea8 Scan update: 2026-11-25 10:34 UTC`
+- `ccd2bcf Scan update: 2026-11-25 03:33 UTC`
+- `6bda163 Scan update: 2026-11-24 10:33 UTC`
 
 ## README Excerpt
 <div align="center">
@@ -124,59 +126,41 @@ So the system is split by what each platform is genuinely good at:
 | **Compute** — the scan | **GitHub Actions** | A normal long-lived CI job with no serverless timeout. Free for public repos. |
 | **Serving** — the dashboard | **Netlify** | Static h
 
-## Doc: `AGENTS.md`
-# AGENTS.md — NSE Swing Scanner
-
-> Operational reference for any agent (Kilo, Cursor, human) working on this
-> codebase. README.md is user-facing; this file is the technical contract.
-> Last updated: 2026-11-09 (1.8.2 scoring + scheduler pass, verified live).
-
-## Project Overview
-
-Hosted dashboard for an NSE/BSE swing-trade screener. Twice daily, a GitHub
-Actions workflow runs a Python scanner that evaluates Nifty 500 stocks
-against 7 hard gates and a soft ranking score, then commits the result to
-the repo. Netlify serves a static React frontend that reads the committed
-JSON. Zero always-on servers, zero hosting cost (free tiers).
-
-```
-GitHub Actions cron ──► scanner.py ──► frontend/public/data/*.json
-                                                  │
-                                                  ▼
-                                  Netlify (static React frontend)
-                                                  │
-                                                  ▼
-                                              end users
-```
-
-**Live:** https://nse-swing-scanner.netlify.app
-**Repo:** https://github.com/amitashwinibhagat/nse-swing-scanner
-
-## Architecture & Data Flow
-
-```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ GitHub Actions  (ubuntu-latest, Python 3.11)                            │
-│                                                                          │
-│  scan.yml (punctual: Netlify scheduler 03:30 + 10:30 UTC, Mon–Fri;      │
-│            GitHub cron 03:30 + 10:30 UTC as fallback)                    │
-│    │                                                                     │
-│    ├── fetch_universe(NIFTY500)             # backend/universe.py       │
-│    ├── fetch_surveillance_list()            # backend/surveillance.py    │
-│    ├── fetch_bhavcopy()                     # backend/bhavcopy.py        │
-│    │      └── NSE → yfinance proxy → BSE   (multi-provider chain)      │
-│    ├── compute_nifty50_context()            # backend/technicals.py      │
-│    │                                                                     │
-│    └── ThreadPoolExecutor(workers=4, sleep=0.5) → per-stock evaluation:           │
-│           ├── fetch_holdings()              # backend/holdings.py       │
-│           ├── lookup_corporate_actions()    # indexed shared CA payload  │
-│           ├── compute_technicals()          # backend/technicals.py      │
-│           ├── compute_fscore()              # backend/fscore.py       
-
-[Truncated at 2500 characters]
-
 ## Doc: `CHANGELOG.md`
 # Changelog
+
+## 1.8.3 — Signal accuracy, penalty recovery, and regime-aware forecasts
+
+### Signal & scoring (`weights-2026-11-v3`)
+
+- **Full `quality_composite` activation**: `backend/fscore.py` now extracts
+  `roe`, `opm`, and `de_ratio` from the already-fetched financial statements
+  (with negative-equity guards), and `backend/scanner.py` passes them to
+  `_score_quality()` instead of `None`. Bumped `fscore` cache key to `:v2`.
+- **Aligned `_score_rsi` curve**: Realigned `_score_rsi` with the `[25, 40]`
+  gate window (peaking at `[27, 33]`, tapering to `0.6` at `25` and `0.0` at
+  `40`), eliminating the inversion where `RSI=40` outscored `RSI=28`.
+- **Gap-down capitulation volume**: `backend/technicals.py` now counts
+  `Close < prev_Close` alongside `Close < Open` in `volume_surge_factor` and
+  reuses `rsi_series`. Bumped technicals cache key to `:v5`.
+
+### Attribution & feedback loop integrity
+
+- **Additive RS penalty recovery**: `snapshot_writer.py` now persists
+  `base_score` and `relative_strength_penalty`. `performance.py` and
+  `evaluate_feedback.py` recover the true additive penalty on `weights-2026-11-v2+`
+  rows instead of misclassifying `mcf > 0.70` as `-8` (+7.0 score inflation) or
+  applying `market_factor` multiplicatively in shadow re-scoring.
+- **Cross-sectional & regime-split ICs**: `evaluate_feedback.py` now computes
+  per-snapshot-date mean rank ICs (Fama-MacBeth) and regime-split ICs
+  (`neutral`, `risk_off`, `risk_on`), and reads `BUCKET_ORDER[0]` dynamically
+  in `PROMOTION_CHECKLIST`.
+
+### Regime-aware dashboard
+
+- `scanData.js`, `scanPlan.js`, `App.jsx`, and `PerformanceSection.jsx` now
+  surface `neutral` vs `risk_off` tracker evidence, warn on `risk_off`
+  headwinds, and display `Mean 95% CI` and `Hit rate` in the regime table.
 
 ## 1.8.2 — The scheduler fires
 
@@ -193,53 +177,9 @@ minute, to test the fix in 1.8.1 rather than trust it.
 | `scan_status.json` | `schedule_source=external-scheduler`, `drift_minutes=75` |
 | Live site | 10 passes, 0 degraded gates |
 
-`drift_minutes=75` is a test artefact: the probe deliberately forced a re-run of
-the already-covered 10:30 window at 11:43. A normal tick fires seconds after
-its window. The probe has been removed.
+`drift_minutes=75` is a test artefact: the probe delib
 
-### Added
-
-- `client_payload.force` bypasses duplicate suppression for a deliberate re-run
-  while keeping window attribution, so a forced run is still reported as
-  `external-scheduler` with an honest drift rather than being relabelled
-  "manual". Exposed as `runScheduledWindow(window, { force: true })` and
-  `GH_PAYLOAD_FORCE` in the workflow.
-
-## 1.8.1 — Re-score history, and the scheduler that never fired
-
-### Why
-
-Two problems surfaced after 1.8.0 shipped, both from checking the live system
-rather than the tests.
-
-**1. The punctual scheduler had never delivered a single run.**
-
-It fired on time on every tick — the function logs show `03:30:40`,
-`10:30:37` — and failed every time with HTTP 422:
-
-```
-dispatch-scan: giving up dispatching window 03:30 after 3 attempts
-Error: HTTP 422
-{"message":"Invalid request. \"client_payload\" is not a permitted key."}
-```
-
-`dispatch-scan.mjs` posted to `/actions/workflows/scan.yml/dispatches`, which is
-the **workflow_dispatch** endpoint: it takes `ref` and `inputs` and rejects
-`client_payload`. Only `/repos/{owner}/{repo}/dispatches` — the
-**repository_dispatch** endpoint — accepts it. Verified against the live API:
-the first returns 422 for that body, the second returns 204 and queues a run
-immediately. The retry loop then burned three attempts on a permanent error and
-logged a generic "status 422", so GitHub's actual explanation never reached a
-human.
-
-Fixed: correct endpoint, `event_type: "scheduled-scan"`, and 422 added to the
-non-retryable set with GitHub's message surfaced.
-
-**2. The band series was mixing two score scales.**
-
-Snapshots persist the `swing_
-
-[Truncated at 2500 characters]
+[Truncated: showing chars 0-2500 of 67276. Pass start_char=2500 to continue.]
 
 ## Doc: `CONTRIBUTING.md`
 # Contributing
@@ -372,4 +312,65 @@ Test count by file (`backend/tests/` unless noted; 286 total):
 | Endpoint called without `index`/`from_date`/`to_date`. NSE answers `200` + body `Missing index`, so `resp.json()` raised and the adapter reported `source_failed` forever. | Live curl: `200 /api/corporates-corporateActions` → `Missing index`; with params → a 58-row JSON array. | `NSE_CA_ENDPOINT` + explicit `index=equities&from_date=DD-MM-YYYY&to_date=DD-MM-YYYY`; date window is `[today-3d, today+lookahead]`. |
 | `datetime.fromisoformat("06-Nov-2026")` raises, so *every* row was skipped and `_has_excluded_action_within` always returned `False` — the gate would have silently passed a split on the day it happened. | Direct call returned `False` for an ex-date of that same day. | `parse_action_d
 
-[Truncated at 2500 characters]
+[Truncated: showing chars 0-2500 of 17599. Pass start_char=2500 to continue.]
+
+## Doc: `PRODUCT.md`
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+- **Primary customer: the retail Indian swing trader.** Someone with a modest
+  trading account who wants a small, trustworthy shortlist of NSE candidates
+  and the entry, stop, size and reasoning to act on them — without doing the
+  screening or trusting a black box. Uses the dashboard on phone and desktop,
+  twice a day.
+- **Operator (DataDab LLP).** Runs the scanner, watches scan health and source
+  status, and tunes scoring weights through the weekly feedback report.
+
+## Product Purpose
+
+A zero-cost, serverless NSE swing screener that evaluates the Nifty 500 against
+seven fail-closed hard gates and a transparent soft score, then publishes the
+result as static JSON that a static React dashboard reads. It exists to make a
+disciplined, honest shortlist cheap to produce and easy to act on. Success means
+the customer can decide in minutes, and the system's own history shows whether
+its calls worked.
+
+## Positioning
+
+Not another screener. Its mechanism is **hard gates that fail closed + a soft
+score + a public outcome tracker that scores the system's own past picks**.
+Bands that do not work are demoted and labeled (e.g. the 55–60 band is shown as
+negative at T+5), not hidden. A neighboring screener could copy the gates; it
+could not truthfully copy a self-auditing track record.
+
+## Operating Context
+
+- GitHub Actions runs the scan twice daily and commits `latest_scan.json`,
+  `scan_status.json`, dated snapshots and `performance.json`.
+- Netlify serves a static React frontend (no auth, no database, no live API).
+- A watchdog plus healthchecks.io monitor cron drift; GitHub Actions scheduling
+  is best-effort and has been observed hours late or dropped.
+- Data sources: yfinance (price, volume, ADV, F-Score, P/E), Screener.in
+  (shareholding), NSE bhavcopy and NSE corporate filings (best-effort). The
+  bhavcopy path falls back to a yfinance traded-value proxy when NSE is blocked.
+- The customer checks the dashboard on phone and desktop; the operator reads
+  workflow logs and the weekly feedback report.
+
+## Capabilities and Constraints
+
+- Nifty 500 universe; seven hard gates; 0–100 soft score; ATR-based entry zone,
+  stop and two targets.
+- Free data and free hosting are product constraints, not preferences: no paid
+  feeds, no always-on server, no per-user cost.
+- Every external fetch returns a source-status envelope; gates fail closed when
+  a required source is unavailable.
+- The scan
+
+[Truncated: showing chars 0-2500 of 4394. Pass start_char=2500 to continue.]

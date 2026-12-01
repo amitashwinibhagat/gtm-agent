@@ -14,6 +14,7 @@ from mistralai import agents
 from rich.console import Console
 from rich.markdown import Markdown
 from rich.panel import Panel
+from rich.status import Status
 from rich.table import Table
 
 from gtm_agent.agent import build_gtm_agent
@@ -22,11 +23,11 @@ from gtm_agent.config import (
     ProductEntry,
     load_products,
     outputs_dir,
-    resolve_confined_path,
     save_products,
     validate_slug,
 )
 from gtm_agent.products import product_availability, sync_product_snapshot
+from gtm_agent.tools.output_tools import _write_sync as _write_output_sync
 
 load_dotenv(PROJECT_ROOT / ".env", override=False)
 
@@ -98,6 +99,8 @@ def _cmd_add_product(args: argparse.Namespace) -> int:
     updated = False
     for idx, existing in enumerate(entries):
         if existing.slug.lower() == slug:
+            new_entry.compliance_rules = existing.compliance_rules
+            new_entry.docs_globs = existing.docs_globs
             entries[idx] = new_entry
             updated = True
             break
@@ -170,13 +173,22 @@ def _prompt_human_approval(callback: agents.OpenApproval) -> agents.AllowApprova
         console.print("[dim]Please enter 'a' to allow or 'd' to deny.[/dim]")
 
 
-async def _drive_turn(session: agents.Session, prompt: str) -> agents.TurnState:
+async def _drive_turn(
+    session: agents.Session, prompt: str, status: Status | None = None
+) -> agents.TurnState:
     state = await session.run(prompt)
     while isinstance(state, agents.Blocked):
         turn = session.turn(state.turn_id)
         for callback in state.callbacks:
             if isinstance(callback, agents.OpenApproval):
-                decision = _prompt_human_approval(callback)
+                # Stop the Rich spinner so it cannot redraw over the blocking input() prompt.
+                if status is not None:
+                    status.stop()
+                try:
+                    decision = _prompt_human_approval(callback)
+                finally:
+                    if status is not None:
+                        status.start()
                 await turn.answer(callback.id, decision)
             else:
                 console.print(
@@ -205,8 +217,8 @@ async def _run_once(prompt: str, product: str | None, strict_approvals: bool) ->
     )
     session = await run_agent.start_session()
     try:
-        with console.status("[bold cyan]Running GTM orchestrator...[/bold cyan]"):
-            state = await _drive_turn(session, full_prompt)
+        with console.status("[bold cyan]Running GTM orchestrator...[/bold cyan]") as status:
+            state = await _drive_turn(session, full_prompt, status)
         _print_turn_result(state)
         return 0 if isinstance(state, agents.Completed) else 1
     finally:
@@ -271,13 +283,21 @@ async def _pull_session_outputs(session_id: str) -> int:
     sess = deployed.session(session_id)
     children = await sess.subagents()
 
+    # iter_events() streams live; stop a session's stream once it has been idle for
+    # GTM_PULL_IDLE_SECONDS (default 15s), which is generous for already-finished sessions.
+    idle_timeout = float(os.environ.get("GTM_PULL_IDLE_SECONDS", "15"))
     extracted: dict[tuple[str, str], str] = {}
     for s in [sess, *children]:
         it = s.iter_events().__aiter__()
         while True:
             try:
-                ev = await asyncio.wait_for(it.__anext__(), timeout=2.5)
-            except (asyncio.TimeoutError, StopAsyncIteration):
+                ev = await asyncio.wait_for(it.__anext__(), timeout=idle_timeout)
+            except StopAsyncIteration:
+                break
+            except asyncio.TimeoutError:
+                console.print(
+                    f"[dim]No new events for {idle_timeout:.0f}s from {s.id}; moving on.[/dim]"
+                )
                 break
             entry = getattr(ev, "entry", ev)
             name = getattr(entry, "tool_name", None) or getattr(entry, "name", None)
@@ -300,12 +320,12 @@ async def _pull_session_outputs(session_id: str) -> int:
     table.add_column("Mac Path")
 
     for (raw_slug, filename), content in sorted(extracted.items()):
-        slug = validate_slug(raw_slug)
-        target = resolve_confined_path(base / slug, filename)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        data = content.encode("utf-8")
-        target.write_bytes(data)
-        table.add_row(slug, filename, str(len(data)), str(target))
+        try:
+            result = _write_output_sync(raw_slug, filename, content)
+        except ValueError as exc:
+            console.print(f"[red]Skipped[/red] {raw_slug}/{filename}: {exc}")
+            continue
+        table.add_row(raw_slug, filename, str(result["bytes_written"]), result["absolute_path"])
 
     console.print(table)
     return 0

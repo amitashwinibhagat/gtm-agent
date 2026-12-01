@@ -4,45 +4,17 @@
 - **URL:** https://echoflow.one
 - **Tagline:** Context-aware, on-device macOS voice dictation that matches the tone of the app you are in ($69.99 early-bird / $139.99 once).
 - **Detected Stack:** unknown
+- **Source Git SHA:** `76368c28170591ed7bc17247f593e3a2028701c4`
+- **Synced At:** 2026-12-01T09:42:40Z
 
 ## Notes
 Companion marketing website lives at ~/Projects/echoflow-website. Local Whisper + on-device cleanup; free rewrite palette stays usable after trial.
 
 ## Documentation Files
-- `AGENTS.md`
-- `CLAUDE.md`
 - `DESIGN.md`
 - `README.md`
 - `Roadmap.md`
 - `implementation_plan.md`
-- `.agents/skills/reddit-automation/SKILL.md`
-- `.clinerules/00-precedence.md`
-- `.clinerules/01-workflow.md`
-- `.clinerules/02-platform-android.md`
-- `.clinerules/02-platform-ios.md`
-- `.clinerules/02-platform-web.md`
-- `.clinerules/README.md`
-- `.clinerules/workflows/bugfix.md`
-- `.clinerules/workflows/design-spec.md`
-- `.clinerules/workflows/feature-delivery.md`
-- `.clinerules/workflows/plan-feature.md`
-- `.clinerules/workflows/release-prep.md`
-- `.kilo/mode/frontend-specialist.md`
-- `.kilo/plans/1778649949993-shiny-harbor.md`
-- `.kilo/plans/1778864277877-nimble-panda.md`
-- `.kilo/plans/1780532392000-quality-reset.md`
-- `.kilo/plans/1781960175064-internal-execution-roadmap.md`
-- `.kilo/plans/1783667543971-cross-platform-tauri-port.md`
-- `.kilo/plans/1784224074339-trust-conversion-product-improvements.md`
-- `.kilo/plans/1785217908966-rewrite-reliability-and-release-parity.md`
-- `.kilo/plans/1785323486994-marketing-launch-readiness-reset.md`
-- `.kilo/plans/1785408982189-marketing-project-management-system.md`
-- `.kilo/plans/1785496588264-long-form-clinical-notes.md`
-- `.kilo/plans/1786037698224-echo-flow-improvement-plan.md`
-- `.kilo/plans/README.md`
-- `.kilo/sessions/builds/README.md`
-- `.kilo/skills/release-build/SKILL.md`
-- `.kilo/skills/website-changes/SKILL.md`
 - `Docs/ASR-Evaluation-Phonon-2.5.md`
 - `Docs/ASR-Evaluation-parakeet-redux.md`
 - `Docs/Bonsai-Fine-Tuning-Experiment.md`
@@ -59,6 +31,36 @@ Companion marketing website lives at ~/Projects/echoflow-website. Local Whisper 
 - `Docs/User-Experience-Implementation-Log.md`
 - `Docs/User-Experience-Improvement-Plan.md`
 - `Docs/Versioning-Policy.md`
+- `Docs/Marketing/Brand-Voice-and-Tone-Guide.md`
+- `Docs/Marketing/Chat-and-DM-Share-Kit.md`
+- `Docs/Marketing/Competitive-Landscape-and-Battle-Cards.md`
+- `Docs/Marketing/Creator-and-Reviewer-Outreach-Playbook.md`
+- `Docs/Marketing/GTM-Plan-Cosmic-Pixel.md`
+- `Docs/Marketing/ICP-and-Buyer-Personas.md`
+- `Docs/Marketing/KPIs-Attribution-and-Funnel.md`
+- `Docs/Marketing/Paid-Ads-Quick-Start.md`
+- `Docs/Marketing/Positioning-Messaging-Hierarchy.md`
+- `Docs/Marketing/Pricing-Reference.md`
+- `Docs/Marketing/Product-Hunt-Launch-Playbook.md`
+- `Docs/Marketing/Product-Truth-Snapshot.md`
+- `Docs/Marketing/Promotional-Message-Variants.md`
+- `Docs/Marketing/README.md`
+- `Docs/Marketing/Reddit-Launch-Strategy.md`
+- `Docs/Marketing/Referral-and-Word-of-Mouth-Program.md`
+- `Docs/Marketing/Show-HN-Playbook.md`
+- `Docs/Marketing/Trial-to-Paid-Nurture-Sequence.md`
+- `Docs/Marketing/X-and-LinkedIn-Content-Plan.md`
+- `Docs/Marketing/index.html`
+- `Docs/Marketing/outreach-tracker.md`
+- `Docs/Marketing/render_marketing_docs.py`
+- `Docs/Marketing/Gumroad/Echo Flow Download Instructions.txt`
+- `Docs/Marketing/Gumroad/gumroad-product-listing.md`
+- `Docs/Marketing/Gumroad/netlify-env.example`
+- `Docs/Marketing/assets/social-promo-pack/app-icon.png`
+- `Docs/Marketing/assets/social-promo-pack/e1-hold-talk-1080.png`
+- `Docs/Marketing/assets/social-promo-pack/e1-hold-talk.html`
+- `Docs/Marketing/assets/social-promo-pack/e2-rough-to-clean-1080.png`
+- `Docs/Marketing/assets/social-promo-pack/e2-rough-to-clean.html`
 
 ## Recent Commits
 - `76368c2 docs(marketing): re-verify the binder against 1.8.0/183 (model size ~229 MB, per-app override scope, retired action names in the GTM plan)`
@@ -137,114 +139,164 @@ Echo Flow transcribes your speech locally with the bundled Whisper `base.en` eng
 - **Tab persistence** in Settings
 - **Tooltips** on every settings row
 
-## Doc: `AGENTS.md`
-# Echo Flow — Project Context
+## Doc: `Docs/Marketing/Pricing-Reference.md`
+# Pricing Reference
 
-## What This Is
+Owner: Amit · Status: verified · Last reviewed: 2026-11-26 · Verified against: v1.8.0 build 183
 
-Echo Flow is a **private, on-device macOS dictation app** with AI-powered text polishing. Users hold ⌥+Space, speak, release, and their words are transcribed and polished into the frontmost text field. No cloud STT, no account required.
+## Why this exists
 
-**Stack:** SwiftUI, AppKit, SFSpeechRecognizer, AVFoundation, FoundationModels, llama.cpp (vendored Prism fork), StoreKit, SQLite.swift, HotKey
-**Min:** macOS 15.0, Xcode 16+, Apple Silicon — **Current SDK:** macOS 27.0 (Xcode 27). Deployment target stays 15.0; `FoundationModels` is weak-linked.
-**Website repo:** `echoflow-website` (deployed to https://echoflow.one via Netlify, separate repo). License API: `https://echoflow.one/api/license/*` — do not expose `LICENSE_INSTANCE_SECRET`.
+The canonical pricing block for Echo Flow. Every other doc in this binder refers here instead of restating the numbers — that's what keeps the trial length, the earlybird price, and the regular price from drifting. If you want to mention price in a new doc, link here.
 
----
+If a fact here and a fact in any other marketing doc disagree, **this file wins**. The block itself is mirrored verbatim from [Product Truth Snapshot](Product-Truth-Snapshot.md), which owns the underlying product facts.
 
-## Build Commands
+## Canonical pricing block (verbatim — from Product Truth Snapshot)
 
-```bash
-cd EchoFlow && ./Scripts/fetch_bundled_models.sh && xcodegen generate
-xcodebuild -project EchoFlow.xcodeproj -scheme EchoFlow -configuration Debug build CODE_SIGNING_ALLOWED=NO
-xcodebuild -project EchoFlow.xcodeproj -scheme EchoFlow -destination 'platform=macOS' test CODE_SIGNING_ALLOWED=NO -only-testing:EchoFlowUIReviewTests/<TestClassName>
-./Scripts/build_dmg.sh                          # notarized DMG — required for on-device speech
-./Scripts/distribute.sh check                   # certs, version pipeline, notarization credential
-./Scripts/build_mas.sh --upload --api-key "[REDACTED_KEY_ID]" --api-issuer "[REDACTED_ISSUER]" --api-key-file "$HOME/private_keys/AuthKey_[REDACTED_KEY_ID].p8"
-```
+> 14-day dictation trial starting on first launch; no credit card required. After the trial, dictation requires a lifetime license; the nine rewrite actions remain available free. Launch price is USD $69.99 (before applicable taxes) for the first 500 verified paid licenses, then $139.99. One license activates up to three Macs you personally use and includes all Echo Flow 1.x updates. 30-day refund policy via Gumroad, the merchant of record.
 
-**CRITICAL — DMG must be notarized.** `requiresOnDeviceRecognition = true` silently fails with error 1110 on any Mac other than the dev machine without notarization. Always `./Scripts/build_dmg.sh` with no flags. Never `--skip-notarize`.
+Rules for using this block:
 
-**Notarization prerequisites:** Developer ID `DataDab LLP ([REDACTED_TEAM_ID])` in Keychain, plus notarization credentials for `notarytool`. **Primary (what releases actually use):** the App Store Connect API key at `~/private_keys/AuthKey_[REDACTED_KEY_ID].p8` (key id `[REDACTED_KEY_ID]`, issuer `[REDACTED_ISSUER]`). **Fallback:** Keychain profile `AC_NOTARY_PROFILE`, which no longer exists on the release machine (verified 2026-09-10) — recreate it with `xcrun notarytool store-credentials AC_NOTARY_PROFILE …` if you prefer profile-based auth. `EchoFlow/Scripts/notarize.sh` tries the API key first and reports which credential it used. Apple ID `[REDACTED_EMAIL]`.
+- "First 500 verified paid licenses" = completed, non-refunded Gumroad purchases, excluding test/reviewer/free orders. Count source: Gumroad dashboard, verified by Amit. Enforced via a capped Gumroad offer code (500 paid redemptions).
+- Existing buyers keep the broadest promise shown to them at purchase. New copy uses the "all Echo Flow 1.x updates" scope above.
+- Say "paid licenses", never "users" or "seats".
 
-**Fallback restore point:** git tag `v1.0.0` (commit `2ad296
+## The one approved price-bearing line (allowlisted channels only)
 
-[Truncated at 2500 characters]
+When a channel is on the allowlist below, the line under it is the **only** phrasing allowed. Do not invent alternatives:
 
-## Doc: `CLAUDE.md`
-# CLAUDE.md
+> Free to try for 14 days — $69.99 one-time earlybird, lifetime use, no subscription.
 
-Project guidance now lives in [`AGENTS.md`](./AGENTS.md). Please read that file — it is the canonical source of build commands, architecture, design system, critical rules, and thread safety notes.
+Channel allowlist — this line, and any price-bearing copy at all, may appear **only** in:
 
-This file is kept as a stub so older Claude Code versions (and any external tooling expecting `CLAUDE.md`) continue to resolve to the same content.
+- ✅ LinkedIn posts.
+- ✅ Essays / Substack / newsletter posts.
+- ✅ The [Product Hunt](Product-Hunt-Launch-Playbook.md) description block.
 
+Usage rules:
 
-## Doc: `DESIGN.md`
-# Echo Flow Design System: The Fluid Native Persona
+- ❌ Never paraphrase. Never split across two sentences. Never combine with another price-bearing line.
+- ❌ Never on X, Reddit, Hacker News, WhatsApp, iMessage, Telegram, or Slack — say "free to try" and let the website carry the detail (per [Brand Voice & Tone Guide](Brand-Voice-and-Tone-Guide.md) rule 5).
 
-## 1. Overview & Creative North Star
+## Post-earlybird update
 
-The Creative North Star for Echo Flow is **"The Fluid Native Persona"** — a macOS-native design philosophy built on Apple's HIG. The interface feels like a natural extension of the OS: precise at the point of interaction, softly diffused at the periphery. Tonal depth layering replaces borders; spring animations replace linear motion.
+When the first 500 verified paid licenses are sold (the 
 
-**Theme:** Adaptive — respects system light/dark mode. Clean Apple aesthetic with purple accent in both appearances. The color palette automatically switches between light and dark variants using `NSColor` dynamic providers. In light mode: white cards, subtle shadows, vibrant purple accents. In dark mode: dark surface containers (#121214–#2c2c2e), light text (#ffffff), same vibrant purple accents.
+[Truncated: showing chars 0-2500 of 5809. Pass start_char=2500 to continue.]
 
----
+## Doc: `Docs/Marketing/Brand-Voice-and-Tone-Guide.md`
+# Brand Voice & Tone Guide
 
-## 2. Colors & Atmospheric Depth
+Owner: Amit · Status: verified · Last reviewed: 2026-11-26 · Verified against: v1.8.0 build 183
 
-### Primary Palette
-All colors are **adaptive** — they automatically switch between light and dark variants. Hex values shown are for light mode; dark mode variants are defined in `DesignSystem.Colors` using `NSColor` dynamic providers.
+## Why this exists
 
-| Token | Light | Dark | Usage |
-|---|---|---|---|
-| `primary` | `#7c5cff` | `#7c5cff` | Vibrant Purple — AI accent, interactive elements, buttons |
-| `accent` | `Color.accentColor` | — | System accent color — used for sidebar selection (respects user preference) |
-| `primaryContainer` | `#ede9fe` | `#2d1b4e` | Purple container for accent backgrounds |
-| `tertiary` | `#a78bfa` | `#a78bfa` | Soft Purple — Apple Intelligence features, Smart Context |
-| `secondary` | `#8e8e93` | `#8e8e93` | Neutral gray — secondary accents |
-| `surface` | `#f5f5f7` | `#1c1c1e` | Main background |
-| `surfaceContainerLowest` | `#ffffff` | `#121214` | Deepest card/container backgrounds |
-| `surfaceContainerLow` | `#f9f9fb` | `#1a1a1c` | Primary containers, sidebar pages |
-| `surfaceContainer` | `#f0f0f2` | `#1e1e20` | Interactive card surfaces |
-| `surfaceContainerHigh` | `#e8e8ea` | `#252527` | Elevated elements, hover states |
-| `surfaceContainerHighest` | `#dedee0` | `#2c2c2e` | Floating elements, disabled states |
-| `onSurface` | `#1a1a1c` | `#ffffff` | Primary text |
-| `onSurfaceVariant` | `#6e6e73` | `#a0a0a5` | Secondary text, metadata |
-| `onPrimary` | `#ffffff` | `#ffffff` | White text on primary backgrounds |
-| `outline` | `#c7c7cc` | `#545458` | Hairline separators |
-| `outlineVariant` | `#d1d1d6` | `#48484a` | Ghost borders at ≤15% opacity |
+The single source of truth for *how Echo Flow sounds* in public. Every piece of marketing copy — channel posts, ads, sales emails, website copy, even support replies — should follow the rules here. Specific *outputs* (ready-to-send messages) live in [`Promotional-Message-Variants.md`](Promotional-Message-Variants.md) and [`Chat-and-DM-Share-Kit.md`](Chat-and-DM-Share-Kit.md); this doc owns the **principles** they derive from.
 
-### Status Colors
-| Token | Hex | Usage
+When in doubt, this guide wins. When a channel genuinely needs a different register (e.g. a legal disclaimer, a pricing footnote), match the register for the lowest common denominator of the audience and keep the rest of the document on-voice.
 
-[Truncated at 2500 characters]
+## Principles & rules
 
-## Doc: `Roadmap.md`
-# Echo Flow — Product Roadmap
+These are non-negotiables. Anyone publishing Echo Flow copy must follow them. If a rule conflicts with a sales goal, the rule wins — sales goals are re-thought, not the voice.
 
-## Product Thesis
+### 1. Own the build, stay humble
 
-**Echo Flow is not a dictation app. It is a writing accelerator that happens to use your voice.**
+- **Say "I built" / "I made".** It builds trust and signals the operator is reachable.
+- **Don't claim reinvention.** Phrases like "reinvent how the world writes", "the future of typing", "AI-powered everything" are off-limits.
+- **Share the weird detail.** If there's a fiddly implementation choice that matters to the user ("a transient overlay shows while you record, then text pastes into the focused field"), name it. Specificity sells.
 
-The strategic goal is to make Echo Flow the most reliable and trusted way to turn speech into polished work output on macOS — then expand into a system-wide intelligence layer that understands context, learns the user, and becomes indispensable for professional workflows.
+### 2. Lead with the feeling, not the spec
 
-### Guiding Principles
+- "Text just lands where my cursor is" **beats** "on-device streaming transcription via WhisperKit."
+- Specs belong on the website and in the help center. Marketing copy should evoke the moment after you release the hotkey.
+- Test every paragraph: if you removed the product name and the spec words, would the paragraph still make sense? If yes, it's too generic — rewrite.
 
-1. **Zero-config by default** — The best settings are the ones users never touch. The app should infer tone, format, and intent from context.
-2. **System-native over standalone** — Integrate with Shortcuts, Calendar, and the clipboard ecosystem. Do not build app-specific integrations that fracture the experience.
-3. **Capture completeness before speed** — Echo Flow must never drop the opening, middle, or ending of what the user said. Latency improvements are only acceptable when they preserve capture integrity.
-4. **Trust before intelligence** — Users must trust the output before they will rely on it. Preview, undo, and correction memory are higher priority than new AI features.
-5. **Privacy as product** — Every feature reinforces the "100% on-device" narrative. No cloud, no accounts, no telemetry that leaves the device.
-6. **Generous free, transformative Pro** — Free tier must handle 80% of use cases. Pro must save users meaningful time in recurring workflows.
+### 3. Voice & dictation, not autocomplete
 
----
+- Echo Flow is **dictation + rewrite**, not autocomplete / Tab-completion / ghost text.
+- Frame every interaction around **speaking** and **the text lands** — never "AI suggests the next words" language.
+- Never use: Tab to accept, ghost text, inline suggestions, smart compose, predictive typing.
 
-## Current State Summary
+### 4. Privacy is the baseline and proof
 
-Echo Flow is a **private, on-device macOS dictation app** with AI-powered text polishing. The core loop — *press shortcut → speak → polish → paste* — is now reliability-first: the known-good May 21 notarized DMG prioritizes complete audio capture and recorded-file verification over streaming-only latency shortcuts.
+- On-device processing is the baseline architecture, and it's our strongest verifiable proof — but it is not the universal headline.
+- **Lead with privacy only for privacy-intent audiences** (priva
 
-**Minimum:** macOS 15.0, Apple Silicon  
-**Distribution:** Mac App Store + Direct DMG (notarized)  
-**Public direct flow:** Trial-first website download at `https://echoflow.one/download.html`; public DMG at `https://echoflow.one/echoflow.dmg`; Gumroad used only for lifetime license checkout and generated license keys.  
-**Latest public DMG:** `EchoFlow/dist/EchoFlow.dmg`, notarization submission `[REDACTED_SUBMISSION_ID]`, built May 26, 2026, SHA-256 `0151bc4a82febeba80427802d065700914c3a04363a60ab71e98b1c32cc6701a`, published via `echoflow-website` commit `fb2d3bf`.  
-**Known-good transcription baseline:** May 21 DMG submission `[REDACTED_SUBMISSION_ID]`. User-tested as the most reliable tran
+[Truncated: showing chars 0-2500 of 9734. Pass start_char=2500 to continue.]
 
-[Truncated at 2500 characters]
+## Doc: `Docs/Marketing/Chat-and-DM-Share-Kit.md`
+# Chat & DM Share Kit — Echo Flow
+
+Owner: Amit · Status: verified · Last reviewed: 2026-07-29
+
+A short channel-deployment guide for chat and DM shares — WhatsApp, Telegram, Slack, LinkedIn, and competitor-reply situations. The tone is "telling a friend about a tool I built", not "announcing a launch".
+
+**This kit contains no templates.** The canonical copy lives in [Promotional Message Variants](Promotional-Message-Variants.md); this guide tells you which snippet ID to deploy where. If a snippet here and the bank ever disagree, the bank wins — and fix this guide, don't fork the copy.
+
+## Which snippet where
+
+| Situation | Use snippet |
+|---|---|
+| WhatsApp founder / maker group (privacy angle) | WA-1 |
+| WhatsApp friends / general group (handy angle) | WA-2 |
+| WhatsApp super-short | WA-6 |
+| WhatsApp longer / storytelling | WA-4 or WA-5 (WA-5 is data-dependent — fill [actual duration]) |
+| Telegram productivity / Mac tool channel | TG-1 |
+| Telegram founder / indie channel | TG-2 |
+| Slack team channel ("we built this") | SL-1 |
+| Slack public / marketing channel | SL-2 |
+| Slack question-opener | SL-3 |
+| LinkedIn public launch post | LI-1 (carries the one approved price line, verbatim) |
+| LinkedIn privacy-led post | LI-2 |
+| LinkedIn short update | LI-3 (approved price line, verbatim) |
+| Someone names Wispr Flow first — WhatsApp/DM | CW-1 (short) or CW-2 (privacy-led) |
+| Someone names Wispr Flow first — Telegram / public channel | CW-3 |
+| Someone names Wispr Flow first — Slack | CW-4 |
+| Someone names Wispr Flow first — LinkedIn comment | CW-5 |
+| Someone names Wispr Flow first — conversational DM | CW-6 (permission-first, no link) |
+
+## Deployment rules
+
+- **CTA by intent:**
+  - Discovery / demo posts → homepage: https://echoflow.one
+  - High-intent asks ("where do I get it") → https://echoflow.one/download.html
+  - Conversational DMs → ask permission first with NO link ("want the link?"), **or** send the link directly — never both in the same message. CW-6 is the permission-first pattern; CW-1 is the send-directly pattern.
+- **Price:** never paste a price into WhatsApp / Telegram / Slack / X / Reddit / HN — say "free to try" and let the site carry the detail. The only exception is LinkedIn public posts, which use the approved line verbatim from [Pricing Reference](Pricing-Reference.md).
+- **Disclosure:** in any community where you're not obviously the developer, say you built it. Undisclosed affiliation burns accounts.
+- **Competitors:** CW-* snip
+
+[Truncated: showing chars 0-2500 of 4058. Pass start_char=2500 to continue.]
+
+## Doc: `Docs/Marketing/Competitive-Landscape-and-Battle-Cards.md`
+# Competitive Landscape & Battle Cards
+
+Owner: Amit · Status: verified · Last reviewed: 2026-11-26 · Verified against: v1.8.0 build 183 (product facts) · Competitor facts: Wispr Flow re-checked 2026-08-23; all others last checked 2026-07-29
+
+## Why this exists
+
+So anyone in an Echo Flow ad / post / support thread / Reddit reply knows the answer to "why not <X>?" without going off-script. Battle cards are short, claim-first, and evidence-backed. They get updated whenever a competitor ships a meaningful change.
+
+**Rule:** never put a competitor in our marketing headline, email subject, or paid ad. They amplify us. Battle cards are for *reactive* moments — when the user asks, when a reviewer compares, when Reddit explicitly invites comparison.
+
+**Source of truth for Echo Flow claims:** [Product Truth Snapshot](Product-Truth-Snapshot.md). Every Echo Flow statement in this doc uses its approved blocks only. If a claim here conflicts with the snapshot, the snapshot wins — fix this doc.
+
+## How to use this doc
+
+| Situation | Action |
+|---|---|
+| Writing a comparison page | Use the section format: their claims → our counter → proof → link |
+| Handling "why not <X>?" in a comment | Pick the strongest 2 counters; cite the proof line |
+| Writing / updating the website comparison page (`/echoflow-vs-...`) | Follow the per-competitor templates; do not invent new positions |
+| Reviewing a competitor's launch | Update that competitor's card; flag any claim we need to respond to |
+
+## Market map (2026-07-29)
+
+| Segment | Players | What defines it |
+|---|---|---|
+| Cloud-first system-wide dictation | Wispr Flow, Aqua Voice | Dictate into any app; transcription and/or polish run on vendor servers; account + subscription typical; cross-platform reach |
+| Local-first system-wide dictation | Superwhisper, VoiceInk, **Echo Flow** | Dictate into any app with on-device transcription; privacy is the headline; one-time purchase or free tier common |
+| File & meeting transcription | MacWhisper (spans local dictation too), Otter, Granola, Fireflies | Long-form audio files, meetings, multilingual transcripts; batch-oriented, not paste-at-cursor-first |
+| Built-in OS tools | Apple Dictation | Free, zero-install, ships with macOS; transcription only, no post-transcription polish layer |
+
+**VoiceInk** — verified 2026-08-23 via [github.com/beingpax/VoiceInk](https://github.com/beingpax/VoiceInk) (repo active, pushed 2026-08-22, ~6.0k stars) and [tryvoiceink.com](https://tryvoiceink.com): 
+
+[Truncated: showing chars 0-2500 of 19681. Pass start_char=2500 to continue.]

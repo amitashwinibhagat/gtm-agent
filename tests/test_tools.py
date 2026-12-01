@@ -97,7 +97,7 @@ async def test_web_search_tinyfish_and_firecrawl_routing(
         },
         request=httpx.Request("GET", "https://api.search.tinyfish.ai/"),
     )
-    with patch("httpx.AsyncClient.get", new=AsyncMock(return_value=tf_resp)):
+    with patch("httpx.AsyncClient.request", new=AsyncMock(return_value=tf_resp)):
         res_tf = await web_search("esim", max_results=2, source="tinyfish")
     assert len(res_tf) == 1
     assert res_tf[0]["source"] == "tinyfish"
@@ -113,7 +113,7 @@ async def test_web_search_tinyfish_and_firecrawl_routing(
         },
         request=httpx.Request("POST", "https://api.firecrawl.dev/v1/search"),
     )
-    with patch("httpx.AsyncClient.post", new=AsyncMock(return_value=fc_resp)):
+    with patch("httpx.AsyncClient.request", new=AsyncMock(return_value=fc_resp)):
         res_fc = await web_search("site:x.com wispr flow", max_results=3, source="auto")
     assert len(res_fc) == 1
     assert res_fc[0]["url"] == "https://x.com/user/status/1"
@@ -151,13 +151,16 @@ async def test_fetch_webpage_tinyfish_and_firecrawl_renderers(
         request=httpx.Request("POST", "https://api.firecrawl.dev/v1/scrape"),
     )
 
-    with patch("socket.getaddrinfo", return_value=[(2, 1, 6, "", ("93.184.216.34", 443))]):
-        with patch("httpx.AsyncClient.post", new=AsyncMock(return_value=tf_fetch)):
+    with patch(
+        "gtm_agent.tools.web_tools._resolve_public_ip",
+        new=AsyncMock(return_value=("https://www.datadab.com", "www.datadab.com", "93.184.216.34")),
+    ):
+        with patch("httpx.AsyncClient.request", new=AsyncMock(return_value=tf_fetch)):
             res_tf = await fetch_webpage("https://www.datadab.com", renderer="tinyfish")
         assert res_tf["renderer"] == "tinyfish"
         assert "DataDab" in res_tf["content"]
 
-        with patch("httpx.AsyncClient.post", new=AsyncMock(return_value=fc_fetch)):
+        with patch("httpx.AsyncClient.request", new=AsyncMock(return_value=fc_fetch)):
             res_fc = await fetch_webpage("https://www.datadab.com", renderer="firecrawl")
         assert res_fc["renderer"] == "firecrawl"
         assert res_fc["title"] == "DataDab FC"

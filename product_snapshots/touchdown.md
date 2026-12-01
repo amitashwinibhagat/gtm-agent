@@ -4,6 +4,8 @@
 - **URL:** https://gettouchdown.online
 - **Tagline:** Per-trip travel eSIM with a 30-minute landing connectivity guarantee — no app, giftable, from $1.99.
 - **Detected Stack:** Node.js / TypeScript/JS
+- **Source Git SHA:** `8a9711d28f86d14d1425cbddaedccbe40a9c339c`
+- **Synced At:** 2026-12-01T09:42:40Z
 
 ## Notes
 Sells certainty at wheels-down; refund if offline within 30 minutes of landing (when configured pre-flight).
@@ -26,35 +28,15 @@ Sells certainty at wheels-down; refund if offline within 30 minutes of landing (
 ```
 
 ## Documentation Files
-- `AGENTS.md`
 - `ARCHITECTURE.md`
-- `DEPLOY.md`
 - `DESIGN.md`
 - `PRODUCT.md`
 - `README.md`
 - `RICE.md`
-- `SECURITY.md`
 - `SITE_ARCHITECTURE.md`
-- `.agents/skills/community-forum/SKILL.md`
-- `.agents/skills/community-launch-runner/SKILL.md`
-- `.agents/skills/community-launch-runner/references/channel-matrix.md`
-- `.agents/skills/hacker-news-strategy/README.md`
-- `.agents/skills/hacker-news-strategy/SKILL.md`
-- `.agents/skills/indie-hacker-strategy/SKILL.md`
-- `.impeccable/critique/2026-09-21T14-45-31Z__index-html.md`
-- `.impeccable/critique/2026-09-21T15-04-04Z__index-html.md`
-- `.impeccable/critique/2026-09-21T15-15-06Z__index-html.md`
-- `.impeccable/critique/2026-09-21T16-40-29Z__index-html.md`
-- `.vercel/README.txt`
-- `.workbuddy-ai/memory/2026-09-07.md`
-- `apps/web/AGENTS.md`
-- `apps/web/CLAUDE.md`
-- `apps/web/.vercel/README.txt`
 - `apps/web/public/llms.txt`
 - `apps/web/public/robots.txt`
-- `apps/web/public/.well-known/security.txt`
 - `audit/00-baseline.md`
-- `audit/01-security.md`
 - `audit/02-data-privacy.md`
 - `audit/03-reliability.md`
 - `audit/04-performance.md`
@@ -68,6 +50,27 @@ Sells certainty at wheels-down; refund if offline within 30 minutes of landing (
 - `audit/12-distribution.md`
 - `audit/13-revenue.md`
 - `audit/14-roadmap.md`
+- `docs/BOARDING_PASS_PANEL.md`
+- `docs/CATALOGUE_SYNC.md`
+- `docs/COPY_VOICE.md`
+- `docs/DAILY_PLANS.md`
+- `docs/DOODLE_CAST.md`
+- `docs/ESIMGO_INTEGRATION.md`
+- `docs/ESIMPAL_TEARDOWN.md`
+- `docs/LAYOUT_MEASURE.md`
+- `docs/LEGACY_DODO.md`
+- `docs/OBSERVABILITY.md`
+- `docs/PACK_LADDER.md`
+- `docs/PRICING_EVIDENCE.md`
+- `docs/REGIONAL_COVERAGE.md`
+- `docs/SALES_MARKETING_PLAYBOOK.md`
+- `docs/SMS_DELIVERABILITY.md`
+- `docs/SUPABASE.md`
+- `docs/reports/load-test-2026-11-01.md`
+- `docs/reports/margin-after-gateway-2026-11-12.xlsx`
+- `docs/reports/margin-after-gateway-2026-11-16.xlsx`
+- `docs/reports/playwright-review-2026-09-03.json`
+- `docs/reports/sbom-2026-11-02.json`
 
 ## Recent Commits
 - `8a9711d copy: remove the "X, not Y" AI-writing frame`
@@ -177,20 +180,124 @@ cd apps/web && vercel --prod --yes
 Tell us who's flying, when, and whose phone is not allowed to break. We'll handle
 the rest.
 
-## Doc: `AGENTS.md`
-- Google tag `G-38T15VXKF8` is in every page's HTML, the Next root layout (`app/analytics.tsx`, skipping `/checkout/success`, `/status`, `/tracker`, `/embed`, stripping query strings from `page_location`, and running GA4 Consent Mode v2 default-denied until `td_analytics_consent=granted`), and the corridor generator template (regen-safe). `/privacy` discloses it: keep that true if analytics changes.
-- **The tag collected nothing from the day it was added until 2026-09-21:** `script-src` in `next.config.mjs` allowed only `'self' 'unsafe-inline'`, so the browser blocked `googletagmanager` while the *inline* stub still defined `window.gtag`. Console looked healthy, GA4 stayed empty, and `/privacy` described a tool we were not running. Fix needed `googletagmanager` in `script-src` **and** the GA4 coloading hosts in `connect-src`: `sendBeacon` is governed by `connect-src`, so allowing the script alone still reports nothing. `tools/check-csp-origins.mjs` (wired into `preflight`) now derives the origins the HTML loads and fails if the CSP would not allow them, so this cannot silently return.
-- **"It renders" is not "it works."** `check-inline-js` passed over a `const` reassignment that threw the moment anyone ticked *I already landed*, and a CSP block hid an entire analytics integration. Only a real browser run catches either: drive the page with Playwright against a local dev server and assert behaviour, then delete the probe (never commit it). Local Next needs `bypassCSP: true` or dev hydration never starts (dev bundles use `eval`, which our CSP correctly forbids) and every client state silently fails; production is unaffected.
+## Doc: `docs/PRICING_EVIDENCE.md`
+# Pricing: dated evidence behind the rules
 
-**Docs:** README/ARCHITECTURE/DEPLOY and docs/OBSERVABILITY.md match the code as of 2026-11-18; code + this file win. `docs/SUPABASE.md` and `docs/ESIMGO_INTEGRATION.md` are legacy.
+**The rules themselves live in `AGENTS.md`** under "Money rules". This file holds the
+measurements, dates and incident narrative that justify them. Read this when you need to
+know *why* a rule exists, or before changing one.
 
-**This file is a rules index, and it has a hard 64KB instruction budget.** Rules live here; the measurements, dates and incident narrative behind them live in `docs/` so they cannot crowd the rules out. When a rule needs more than a line, put the evidence in one of these and leave a pointer:
+## Retail math
 
-- `docs/PRICING_EVIDENCE.md`: retail math, the below-cost locales, pack caps, market-raise qualification, the five mirrors
-- `docs/REGIONAL_COVERAGE.md`: the 9 regions, region budget, promo windows, safety net, the coverage picker
-- `docs/PACK_LADDER.md`, `docs/DAILY_PLANS.md`, `docs/LEGACY_DODO.md`, `docs/DOODLE_CAST.md`, `docs/BOARDING_PASS_PANEL.md`, `docs/LAYOUT_ME
+`max(ceil50(wholesale × 2.0), $1.99)` per SIM. Family is 4x the landing price.
 
-[Truncated at 2500 characters]
+2.0x wholesale is a 40% net margin after a 10% gateway fee. The `$1.99` floor is the
+lowest price at which a **$0.30 fixed card fee** is not 30% of revenue.
+
+The old 2.5x/3.0x ramp priced us 2-4x above the market floor, and its `$3.90` floor bound
+most corridors. Retired.
+
+## The price floor re-check (2026-11-16)
+
+The owner asked again for "we are one of the cheapest, if not the cheapest". Per the rule in
+AGENTS.md, the live single-country floor was re-fetched before answering, not argued from
+the curated compare table.
+
+**First pass was a mistake, kept here because the correction is the point.** That pass judged
+the whole product by **1GB / 7 days**, found a seller at USD 1.00 against our $1.99 floor, and
+built copy around it. The owner pushed back correctly: 1GB is the worst possible lens. It is
+the rung we floor at $1.99 and leave uncapped, and the rung a single-country seller can price
+at cost to buy a customer. The rungs that decide a per-GB verdict are 3GB and up.
+
+### What a comprehensive comparison actually shows
+
+96 like-for-like pairs (same data size, and a competitor plan valid at least as long as ours)
+across the 20 destinations in `competitor-prices.json` (book date 2026-10-20), recomputed
+against the 2026-11-16 dataset by `tools/check-ladder-claims.mjs`:
+
+| Tier | Cheaper in | Median vs the book reference |
+|---|---|---|
+| 1GB / 7d | 17 of 20 | 33% below |
+| 3GB / 30d | 18 of 20 | 43% below |
+| 5GB / 30d | 18 of 20 | 37% below |
+| 10GB / 30d | 18 of 18 | 29% below |
+| 20GB / 30d | 17 of 18 | 8% below |
+| **All** | **88 of 96** (tie 3, pricier 5) | **32% below** |
+
+We are cheaper in at least one comparable pack in **all 20 destinations**. The five pairs we lose: AE 3GB ($10.00 vs $8.99),
+AE 5GB ($16.00 vs $11.99), MX 3GB ($10.00 vs $9.99), MX 5GB ($15.00 vs $13.99), US 1GB
+($2.00 vs $1.99). The gap closes as the pack grows, which is the honest shape of a 2x rule
+against a market that clears near the wholesale floor at 20GB.
+
+### The one place a cheaper store really exists, and why
+
+`roamic.com` (Shopify storefront, brand Roamic, India/USD storefront) is **not** the
+`roamiapp.com` bran
+
+[Truncated: showing chars 0-2500 of 22720. Pass start_char=2500 to continue.]
+
+## Doc: `docs/reports/load-test-2026-11-01.md`
+# Load and concurrency test, 2026-11-01
+
+**What this answers:** how many concurrent checkouts and how many eSIMs this
+system processes before it degrades, and what actually breaks first.
+
+**Scope.** Production build (`next build --webpack`, `next start`), one local
+Node process, mock payments + mock eSIM + console comms, SQLite file DB. No live
+vendor was touched: no Lemon Squeezy, no eSIM Access, no real money, no real
+provisioning. Every scratch DB was deleted and every server was stopped after
+the run.
+
+Latency numbers below are **local**, so they measure our code, not the network.
+Production latency is dominated by Turso round trips and the payment gateway,
+neither of which exists in this harness. The throughput ceilings and the
+correctness findings are the parts that transfer.
+
+---
+
+## 1. Throughput ceilings, one process
+
+Payment leg (`POST /api/checkout`, writes an order row, no fulfilment), on a
+WAL-mode DB, 4,000 requests per level:
+
+| concurrent | rps | p50 | p90 | p99 | errors |
+|---|---|---|---|---|---|
+| 1 | 2,205 | 0 ms | 1 ms | 2 ms | 0 |
+| 8 | 2,920 | 2 ms | 5 ms | 7 ms | 0 |
+| 32 | 2,873 | 10 ms | 14 ms | 28 ms | 0 |
+| 64 | 3,050 | 20 ms | 23 ms | 41 ms | 0 |
+| 128 | 3,095 | 29 ms | 38 ms | 386 ms | 0 |
+| 256 | 3,122 | 66 ms | 79 ms | 664 ms | 0 |
+
+Sustained soak, 60 seconds at 64 concurrent on a table that grew to 370k orders:
+**181,299 checkouts, 3,019 rps, zero errors, p50 19 ms, p99 40 ms.** Table size
+from 162k to 370k rows did not move throughput, so the indexed inserts stay flat
+at this scale.
+
+Provisioning leg (`POST /api/webhooks/mock` → `fulfillPaid`, mock eSIM, one
+profile per order):
+
+| concurrent | rps | p50 | p90 | p99 | errors |
+|---|---|---|---|---|---|
+| 8 | 545 | 11 ms | 23 ms | 39 ms | 0 |
+| 32 | 625 | 47 ms | 56 ms | 104 ms | 0 |
+| 128 | 618 | 201 ms | 217 ms | 300 ms | 0 |
+| 512 | 628 | 639 ms | 862 ms | 1,539 ms | 0 |
+
+Realistic mix, payment and provisioning lanes together for 25 s at 32 + 32
+concurrent: **756 payments/s and 222 eSIM/s, 978 combined ops/s, zero errors.**
+
+**Headline for one process: ~3,000 concurrent checkouts per second, ~620 eSIMs
+provisioned per second.** Both are flat from 32 to 512 concurrent, which is the
+signature of a saturated CPU, not a blocking bottleneck.
+
+## 2. Where the wall actually is
+
+**The 512+ connection resets are the OS, not us.** Past ~500 concurrent sockets
+the client sees `ECONNRESET`. `/api/health` (no DB, no logic) fails identically
+at the same concurrency, so it is the local 
+
+[Truncated: showing chars 0-2500 of 11086. Pass start_char=2500 to continue.]
 
 ## Doc: `ARCHITECTURE.md`
 # Touchdown — Architecture
@@ -243,67 +350,7 @@ mirror in `apps/web/public/`, and `preflight` diffs them.
    prices from the committed wholesale dataset, then writes the order row and
    opens the provider session **concurrently**. A row failure is a 503 and never
 
-[Truncated at 2500 characters]
-
-## Doc: `DEPLOY.md`
-# Deploy — Touchdown
-
-Production is the Vercel project **`web`**, canonical site
-**https://gettouchdown.online** (also `www`). The CLI from `apps/web` is the
-source of truth, not GitHub auto-deploy.
-
-## 1. Ship
-
-```bash
-cd ~/Projects/touchdown/apps/web
-vercel --prod --yes
-```
-
-- **Never run `vercel` from the repo root.** The root `vercel.json` + `.vercel/`
-  creates a second project with none of the env.
-- The build must be `next build --webpack` (already the `build` script). Turbopack
-  externalises `@libsql/client` and every database route 500s on Vercel.
-- **Env changes need a redeploy.** Deployed runtimes pin env at build, so a
-  dashboard or CLI edit does nothing until the next `vercel --prod`. This caused a
-  real outage: `CRON_SECRET` re-saved without a redeploy left flight-check 401ing
-  silently.
-- CLI-saved vars are `Secret` type: hidden from the dashboard AND `vercel env
-  pull`, and unreadable. If you need a value back, save it with `--type config`.
-- **Preview deployments share the PRODUCTION Turso database.** Preview defaults to
-  `PAYMENTS_PROVIDER=mock` with `MOCK_PAYMENTS=1`, so nothing can be charged, but a
-  preview writes real rows. Probe with read-only routes and treat preview as
-  production for data. Preview also lacks `LEMONSQUEEZY_*` and `ESIMACCESS_*`, so
-  it cannot validate a change to payments or provisioning at all.
-
-Verify after every deploy — a green deploy is not a verified site:
-
-```bash
-curl https://gettouchdown.online/api/health
-# → {"ok":true,"time":"…"}   (deliberately no provider: that is disclosure)
-curl -H "Authorization: Bearer $ADMIN_SECRET" https://gettouchdown.online/status
-# → the resolved driver per channel; a wrong-channel driver is flagged
-curl "https://gettouchdown.online/api/checkout?to=MAD"
-# → the destination quote the CTA will charge, plus dynamic.datasetDate
-```
-
-Then open the live page and check the content is current. `/api/health` and
-`/status` are the deploy checklist: never "fix" them by removing them.
-
-## 2. Turso — create the database (schema runs itself)
-
-The SQLite schema auto-initializes on first query — **no SQL to paste**.
-
-1. turso.tech → sign up (free tier) → install the CLI:
-   `curl -sSfL https://get.tur.so/install.sh | bash`
-2. `turso auth login` → `turso db create touchdown`
-3. Get the two values:
-   ```bash
-   turso db show touchdown --url      # → TURSO_DATABASE_URL  (libsql://…)
-   turso db tokens create touchdown   # → TURSO_AUTH_TOKEN
-   ```
-4. Add to Vercel Env 
-
-[Truncated at 2500 characters]
+[Truncated: showing chars 0-2500 of 4752. Pass start_char=2500 to continue.]
 
 ## Doc: `DESIGN.md`
 # DESIGN.md — Touchdown
@@ -355,4 +402,4 @@ Yellow + paper can feel budget airline if not craft-perfect. Commit fully: use y
 ## Install-email figure removed - 2026-11-18
 - User order: the purchase-emai
 
-[Truncated at 2500 characters]
+[Truncated: showing chars 0-2500 of 16414. Pass start_char=2500 to continue.]

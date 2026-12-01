@@ -33,6 +33,10 @@ products:
     tagline: "Free, open-source, local-only macOS clinical scribe for therapists with sentence-level transcript citations."
     stage: oss-validation
     notes: "Nothing uploaded; refuses to invent unsaid details. Paid custom practice templates from $600 one-off (retired earlier $99/mo validation offer). Honest catch: working app, no pilot therapist/outcome data/EHR integration yet."
+    compliance_rules:
+      - "Clinical/health data (HIPAA context): never claim HIPAA compliance, certification, or BAA availability unless documented in the repo."
+      - "Never claim diagnostic, treatment, or clinical-outcome benefits; it is a documentation aid, not a medical device."
+      - "No patient stories, PHI, or invented therapist testimonials."
 
   - slug: orderdesk
     name: OrderDesk
@@ -49,6 +53,9 @@ products:
     tagline: "AP GST supplier invoice extraction and validation for Indian manufacturers (₹1.40/page flat; ₹1.20/page >40k/mo)."
     stage: launched
     notes: "Checks arithmetic, GSTIN checksum, and tax consistency; flags exceptions to humans. Does not post directly into Tally/Busy/Zoho/SAP; outputs clean batch files; not GST-registered."
+    compliance_rules:
+      - "GST/tax: never guarantee filing accuracy, refunds, penalty avoidance, or compliance outcomes; it assists bookkeeping, it does not replace a CA."
+      - "Do not claim GSTN/government endorsement or certification unless documented in the repo."
 
   - slug: touchdown
     name: Touchdown
@@ -79,6 +86,10 @@ products:
     tagline: "Zero-cost serverless Nifty 500 swing-trade screener with 7 fail-closed gates and a public track-record report card."
     stage: experimental-free
     notes: "Free experimental product; publishes 5/10/20-day outcomes including losses. Not investment advice / not a registered research analyst."
+    compliance_rules:
+      - "SEBI: not a registered investment adviser or research analyst \u2014 never give buy/sell recommendations, tips, or target prices."
+      - "Never promise or imply returns, win rates, or accuracy; include 'Not investment advice. Markets carry risk.' on any public copy."
+      - "No backtest numbers unless they come verbatim from the repo with their caveats."
 
   - slug: datadab
     name: DataDab

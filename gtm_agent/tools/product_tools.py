@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 from mistralai import agents
 
-from gtm_agent.config import get_product_by_slug, load_products
+from gtm_agent.config import ProductEntry, get_product_by_slug, load_products
 from gtm_agent.products import (
     product_availability,
     read_product_doc,
@@ -22,7 +23,7 @@ _READ_ONLY_LOCAL = agents.ToolAnnotations(
 )
 
 
-def _require_product(product_slug: str):
+def _require_product(product_slug: str) -> ProductEntry:
     entry = get_product_by_slug(product_slug)
     if entry is None:
         available = [p.slug for p in load_products()]
@@ -32,10 +33,7 @@ def _require_product(product_slug: str):
     return entry
 
 
-@agents.tool(annotations=_READ_ONLY_LOCAL)
-async def list_products() -> list[dict[str, Any]]:
-    """List all registered software products, their slugs, taglines, stages, and availability."""
-    entries = load_products()
+def _list_products_sync() -> list[dict[str, Any]]:
     return [
         {
             "slug": e.slug,
@@ -44,25 +42,38 @@ async def list_products() -> list[dict[str, Any]]:
             "stage": e.stage,
             "url": e.url,
             "availability": product_availability(e),
-            "local_path": e.local_path,
+            "compliance_rules": e.compliance_rules,
         }
-        for e in entries
+        for e in load_products()
     ]
 
 
 @agents.tool(annotations=_READ_ONLY_LOCAL)
-async def scan_product_repo(product_slug: str) -> dict[str, Any]:
-    """Scan a product's local codebase (or synced snapshot) for stack, docs, manifests, and recent commits."""
-    entry = _require_product(product_slug)
-    return scan_product(entry)
+async def list_products() -> list[dict[str, Any]]:
+    """List registered software products, their slugs, taglines, stages, availability, and compliance rules."""
+    return await asyncio.to_thread(_list_products_sync)
 
 
 @agents.tool(annotations=_READ_ONLY_LOCAL)
-async def read_product_file(product_slug: str, relative_path: str) -> str:
-    """Read a documentation, changelog, pricing, or source file from a registered product repository."""
-    entry = _require_product(product_slug)
+async def scan_product_repo(product_slug: str) -> dict[str, Any]:
+    """Scan a product's local codebase (or a compact summary + section index of its synced snapshot)."""
+    entry = await asyncio.to_thread(_require_product, product_slug)
+    return await asyncio.to_thread(scan_product, entry)
+
+
+@agents.tool(annotations=_READ_ONLY_LOCAL)
+async def read_product_file(
+    product_slug: str, relative_path: str, start_char: int = 0
+) -> str:
+    """Read a doc, changelog, pricing, or source file from a product repo (or a named snapshot section).
+
+    Long content is paged: pass `start_char` from the truncation notice to continue reading.
+    """
+    entry = await asyncio.to_thread(_require_product, product_slug)
     try:
-        return read_product_doc(entry, relative_path)
+        return await asyncio.to_thread(
+            read_product_doc, entry, relative_path, 12000, max(0, start_char)
+        )
     except (ValueError, FileNotFoundError) as exc:
         raise agents.ToolError(str(exc)) from exc
 
@@ -72,9 +83,9 @@ async def search_product_codebase(
     product_slug: str, query: str, max_matches: int = 20
 ) -> list[dict[str, Any]]:
     """Search a product's codebase and docs for a keyword or phrase (case-insensitive)."""
-    entry = _require_product(product_slug)
+    entry = await asyncio.to_thread(_require_product, product_slug)
     bounded = max(1, min(max_matches, 50))
     try:
-        return search_product_files(entry, query, max_matches=bounded)
+        return await asyncio.to_thread(search_product_files, entry, query, bounded)
     except (ValueError, FileNotFoundError) as exc:
         raise agents.ToolError(str(exc)) from exc

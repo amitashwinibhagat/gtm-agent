@@ -4,6 +4,8 @@
 - **URL:** unspecified
 - **Tagline:** Calibrated verification proxy, meter, and eval harness for AI agent tool calls.
 - **Detected Stack:** Python, Docker
+- **Source Git SHA:** `2aeeb3f629a7824ca25066959730f6279cc67474`
+- **Synced At:** 2026-12-01T09:42:40Z
 
 ## Notes
 Free OSS core; hosted plans planned (₹2,999–₹9,999/mo, signup not yet open). Honest catch: no production customer data yet; numbers are from internal/demo corpora.
@@ -29,7 +31,6 @@ Free OSS core; hosted plans planned (₹2,999–₹9,999/mo, signup not yet open
 ```
 
 ## Documentation Files
-- `AGENTS.md`
 - `CHANGELOG.md`
 - `DESIGN.md`
 - `MONETIZATION.md`
@@ -38,8 +39,6 @@ Free OSS core; hosted plans planned (₹2,999–₹9,999/mo, signup not yet open
 - `PUBLISH-PLAN.md`
 - `README.md`
 - `REVIEW-FINDINGS.md`
-- `.impeccable/surfaces/agentcheck-web.md`
-- `docs/DEPLOY-GCP.md`
 - `docs/HOSTING.md`
 - `docs/RUBRICS.md`
 - `docs/SELFHOST.md`
@@ -153,7 +152,7 @@ Or run it as a container:
 ```bash
 mkdir agentcheck && cd agentcheck
 curl -fsSL https://raw.githubusercontent.com/amitashwinibhagat/agentcheck/main/deploy/gcp/docker-compose.yml -o docker-compose.yml
-echo 'OPENAI_API_KEY=sk-…' > .env
+echo 'OPENAI_API_KEY=[REDACTED] > .env
 docker compose up -d
 open http://localhost:7373/
 ```
@@ -176,65 +175,6 @@ curl http://localhost:7373/v1/check \
 Real response, fields elided, from the stub judge:
 
 ``
-
-## Doc: `AGENTS.md`
-# AGENTS.md — AgentCheck
-
-Working notes for any agent (or human) picking this up. Written from what
-actually happened, including the mistakes.
-
-## What this is
-
-Verification for **agent tool calls**. A judge scores a call, we correct the
-judge's confidence against measured reality, deterministic screens catch the
-cases the judge rationalises away, and adversarial robustness folds into one
-Trust Score. The wedge: **no competitor ships measured calibration**
-(ECE/Brier) as a first-class feature, and none ships a conservative
-deterministic floor beneath the model.
-
-North star: *we verify agent decisions, and we can prove the confidence is
-real.*
-
-## The repository
-
-**Public, on GitHub** (`amitashwinibhagat/agentcheck`, flipped 2026-09-20 after
-a `git filter-repo` scrub of the internal docs — see below). Licensed
-Apache-2.0. `git log` is the record of what changed and why; commit messages
-here explain the *failure* a change prevents, not just the change.
-
-Deliberately **not** committed (see `.gitignore`) — these live in the working
-tree only, because the repo is public and they are the house strategy:
-
-- **`AGENTS.md` (this file), `PLAN.md`, `PRODUCT.md`, `MONETIZATION.md`,
-  `REVIEW-FINDINGS.md`, `competitive-battlecard.html`, `PUBLISH-PLAN.md`** —
-  margins, competitor analysis, pricing psychology. Backed up in
-  `/tmp/ac-internal/` at scrub time; `/tmp` is ephemeral, so if they vanish
-  they must be rebuilt from memory — which is why this file exists.
-- **`.env` / `deploy/gcp/.env`** — judge key, WorkOS credentials, session
-  signing secret. The runbook has people create this file; it must never be
-  tracked.
-- **`.impeccable/`, `.review/`, `icon-output/`** — ~14 MB of design
-  screenshots and logo exports. The icons the app actually serves live in
-  `agentcheck/web/static/icons/` and *are* committed.
-- caches, local databases, generated reports.
-
-Before any commit that touches configuration, re-run the secret check:
-`grep` the tree for the real values (see "Verification recipes").
-
-## The standard: verified, not theoretical
-
-This project's defining rule. A feature is done when it has been exercised
-end to end — a live HTTP call, a real browser, a real judge — not when the
-code looks right.
-
-Corollaries, each learned the hard way:
-
-- **Tests must exercise the path the product uses.** The invite→membership
-  bug survived a green suite because the test called `add_member()` while the
-  product goes through `create_invite()`. Ask "does the product do this?"
-- 
-
-[Truncated at 2500 characters]
 
 ## Doc: `CHANGELOG.md`
 # Changelog
@@ -336,7 +276,7 @@ Legibility floor (from a detector pass over the static UI, 2026-09-17):
 functional and interactive text is at least **11px**, body text at least
 **12px**. The queue count label
 
-[Truncated at 2500 characters]
+[Truncated: showing chars 0-2500 of 6633. Pass start_char=2500 to continue.]
 
 ## Doc: `MONETIZATION.md`
 # Monetization and licensing
@@ -383,4 +323,53 @@ Why not the alternatives, honestly:
 | **BSL / source-available** | Not open source by OSI definition. It kills the community and contributor argument that the battlecard says is the biggest gap against Promptfoo and Langfuse. Adopt it only if a cloud vendor actually strip-mines you. |
 | **MIT** | No patent grant. Fine, but strictly worse than Apache for th
 
-[Truncated at 2500 characters]
+[Truncated: showing chars 0-2500 of 11273. Pass start_char=2500 to continue.]
+
+## Doc: `PLAN.md`
+# AgentCheck — Plan
+
+Durable plan derived from the competitive battlecard (`competitive-battlecard.html`,
+refreshed 2026-09-19).
+and the PLG teardown. Status updated as builds land.
+
+## North star
+
+"We verify agent *decisions*, and we can prove the confidence is real."
+No competitor ships measured calibration for agent tool calls + a confidence
+gate with a real abstain state. Everything else is a vehicle for that claim.
+
+## Phase E — Demo hosting (no commitment)
+
+- [x] Demo mode: `AGENTCHECK_DEMO=1` hands a capped key (10/min, 300/mo)
+      from any origin; localhost-only auto-login unchanged. Verified remote 403
+      without, capped key with.
+- [x] GCP `e2-micro` (Always Free) at `https://35-253-233-192.sslip.io/` — one
+      VM, app plus Caddy for TLS, data on a named volume. Fly is retired (trial
+exhausted, deploys refused); `fly.toml` remains in the tree but points at a
+dead host.
+- [x] **Deployed and verified live:** demo bootstrap, live judge `fail`+`block`,
+      8 rubrics, **measured** trust tier live (ECE 0.066, accuracy 0.886),
+browser UI, red team 3.2% ASR post-screen (judge-alone 6.4%).
+
+## Phase D — Sellability builds (core value, no hosting)
+
+- [x] **D1 — Trust Score**: `agentcheck/trust.py` — one number for how much to
+      trust a judge on a rubric. Two honest tiers: `measured` (labeled dataset,
+      ECE/accuracy folded in, needs ≥30 decided) and `consistency` (live traffic:
+      confidence concentration, verdict stability, human sign-out agreement using
+      the app's own vocabulary, abstention rate). n always shown; <10 →
+      `insufficient-data`. `GET /v1/trust`, `GET /v1/trust.svg` badge endpoint,
+      Trust view in the UI with per-component bars. Live discriminator verified:
+      typesafe judge 84/trusted vs stub 21/low-trust on the same 66 traces.
+- [x] **D2 — Decision Policies**: `agentcheck/policies.py` — ordered rules
+      (verdict/confidence/severity conditions) → approve/human/block, first match
+      wins, default required. YAML policy files in `./policies/` (2 shipped:
+      refund-safety, demo-strict), `agentcheck policy list/show/lint/simulate`,
+      `GET /v1/policies`, `"policy":` accepted by /v1/check and /v1/check-batch
+      returning `decision` + `policy` fields with an audit event per ruling.
+      Observe-and-recommend: nothing actioned without explicit enforce. Policies
+      view in the UI. Parse-time rejection of range ops on verdict (fail fast in
+      lint, not in traffic).
+- [x] **D3 — Live decision str
+
+[Truncated: showing chars 0-2500 of 5686. Pass start_char=2500 to continue.]

@@ -4,6 +4,8 @@
 - **URL:** unspecified
 - **Tagline:** Free public-interest MGNREGA Stage I wage-paperwork scoreboard across 225 gram panchayats in Jharkhand.
 - **Detected Stack:** Python
+- **Source Git SHA:** `2cfed10f268d21f4a92edcbba78d21ee1c756013`
+- **Synced At:** 2026-12-01T09:42:40Z
 
 ## Notes
 Non-commercial public good (grant-funded ambition). Explicitly notes it measures Stage I paperwork, not bank disbursement.
@@ -27,10 +29,8 @@ Non-commercial public good (grant-funded ambition). Explicitly notes it measures
 ```
 
 ## Documentation Files
-- `AGENTS.md`
 - `README.md`
 - `requirements.txt`
-- `docs/.DS_Store`
 - `docs/05-what-i-would-build.md`
 - `docs/data-dictionary.md`
 - `docs/data-sources.md`
@@ -44,10 +44,10 @@ Non-commercial public good (grant-funded ambition). Explicitly notes it measures
 - `docs/source/jharkhand-ai-policy-2026-DRAFT.pdf`
 - `docs/source/mgnrega-timely-payment-strategy-2018.pdf`
 - `docs/source/mgnrega-timely-payment-strategy-2018.txt`
-- `site/.vercel/README.txt`
 - `site/downloads/README.md`
 
 ## Recent Commits
+- `2cfed10 data refresh: 2026-11-28`
 - `dfd6ade data refresh: 2026-11-22`
 - `9165b29 data refresh: 2026-11-21`
 - `726a415 data refresh: 2026-11-15`
@@ -57,7 +57,6 @@ Non-commercial public good (grant-funded ambition). Explicitly notes it measures
 - `40f7f71 feat: publish Lohardaga constituency ledger`
 - `c67c73b fix: clarify map summary labels`
 - `6fd1d8c fix: simplify homepage explanation`
-- `558393c feat: add simple block trend map`
 
 ## README Excerpt
 # Panchayat Ledger
@@ -132,152 +131,183 @@ Everything is built from openly available data. No MOU, no RTI, no departmental 
 | [01 — Pitch brief](docs/research/01-pitch-brief.md) | The five original ideas, the political map of Jharkhand, funding levers (MPLADS, DMF, IndiaAI), sequencing |
 | [02 — Deliverability assessment](docs/research/02-deliv
 
-## Doc: `AGENTS.md`
-# AGENTS.md
+## Doc: `docs/build-log/2026-10-26-mgnrega-feasibility.md`
+# Build log
 
-Working guide for Panchayat Ledger. Read this before changing data, analysis,
-site copy, or deployment.
+Reverse-chronological. What was actually run and what the site actually did,
+as opposed to what the documentation says it does. Evidence for the
+methodology page, and a warning to whoever picks this up next.
 
-## Project
+---
 
-Panchayat Ledger is a static public site about MGNREGA wage-processing records
-for 225 gram panchayats in Gumla (159) and Lohardaga (66), Jharkhand.
+## 2026-10-26 — Feasibility spike: MGNREGA wage ledger
 
-- Live site: https://site-kappa-dusky-57.vercel.app
-- Repository: https://github.com/amitashwinibhagat/panchayat-ledger
-- Deployable files: `site/` (static HTML, CSS, JS, downloads; no server)
-- Public rules and rationale: `docs/decisions.md`; read D-005, D-006, D-011,
-  D-015, and D-024 before making a judgement call.
+**Question:** can the 15-day wage-timing layer be built from the portal, as
+decision D-003 assumes? **Answer: yes in principle, but the portal is the
+binding constraint on the whole project.** Everything below was measured
+against the live site today.
 
-## Non-negotiable evidence rule
+### 1. The portal has been rebuilt and every link is opaque
 
-`breach_share` measures **Stage I paperwork time**, not time to payment.
-R14.5 ends when the second signatory signs the FTO (deadline T+8). Stage II,
-from FTO signature to bank credit, is absent. The worker's 15-day clock spans
-both stages.
+The legacy clean URLs are gone. `netnrega/home.aspx` returns 404 on every
+host. The live entry point is `nrega.dord.gov.in`, which redirects to
+`Netnrega/MGNREGA_new/Nrega_home.aspx`, and the data pages sit on
+`mnregaweb2.dord.gov.in/netnrega/`.
 
-Therefore:
+Every navigation link is now an opaque token:
 
-- Never claim 15-day compliance or non-compliance.
-- Never say a 0–8-day record proves the worker was paid quickly.
-- Keep the Stage I / bank-credit caveat close to public findings.
-- `blocked`, `withheld`, `no_payments`, and missing values are unknown, not
-  zero. Never render them as good performance.
-- Do not imply theft, intent, or causation. Findings are associations or
-  comparisons unless evidence supports more.
-- The withdrawn satellite result and “817 ha NDVI loss” must not return.
-
-If a change could make a reader conclude that a district did or did not pay
-wages on time, stop and check `src/panchayat_ledger/stages.py` and D-015.
-
-## Commands
-
-The venv uses Python 3.12 and is not on PATH. The package is not installed;
-use `PYTHONPATH=src`.
-
-```bash
-# one-time setup
-uv venv .venv --python 3.12
-uv pip install --python .venv/bin/python -r requirements.txt
-
-# normal checks and builds
-make test       # hermetic tests; no network
-make all        # tables -> trends -> statewide lookup -> site -> tests
-make site       # rebuild statewide lookup and site
-make deploy     # ship to Vercel; requires login/token
-
-# direct Python commands
-PYTHONPATH=src .venv/bin/python -m pytest -q
-PYTHONPATH=src .venv/bin/python scripts/build_site.py
+```
+Homedist.aspx?payload=VF7pfmRUb2xyZhg9NbAc37vxmuOy8VCrA0x31n-VTA5lyyBXkg...
 ```
 
-Do not run collection from CI. The MGNREGA portal is reachable locally in
-India but returns 401 from GitHub runners. Collection is local; committed data
-is rebuilt, tested, and deployed by CI.
+Tokens are bound to the session that received them. They cannot be cached,
+shared between workers, or queued for later. **This rules out the obvious
+parallel-scraper design**: you cannot discover 225 panchayat URLs and fan out.
+Every page has to be walked to, in one continuous session, one after another.
 
-## Data flow and ownership
+### 2. Roughly half of all navigations fail with HTTP 401
 
-```text
-MGNREGA portal -> collection -> data/processed/*.jsonl
-                -> build gates -> data/processed/*.csv
-               
+The failure body is a 39-byte JSON document:
 
-[Truncated at 2500 characters]
+```json
+{"code":"401","message":"Unauthorized"}
+```
 
-## Doc: `requirements.txt`
-requests>=2.31
-beautifulsoup4>=4.12
-python-dateutil>=2.8
-pandas>=2.0
-pyarrow>=14.0
-numpy>=1.26
-pystac-client>=0.8
-planetary-computer>=1.0
-rasterio>=1.3
-rioxarray>=0.15
-xarray>=2024.1
-pytest>=8.0
+Measured behaviour, over repeated controlled trials:
 
-
-## Doc: `docs/05-what-i-would-build.md`
-# What I Would Build
-
-**A single public product: the Panchayat Ledger — a panchayat-level account of whether money is arriving, whether the ground is changing, and where those two things disagree.**
-
-Everything else in this folder is a menu. This is the order.
-
----
-
-## 1. Why this, and not the other four
-
-The five pitched ideas each fail a different test:
-
-| Idea | Why I would not build it first |
+| Observation | Result |
 |---|---|
-| **Bhasha Setu** | Needs a Kurukh/Kharia speech corpus that does not exist. 12–18 months before one user can speak to it |
-| **AI Skills Lab** | Not a software project. Needs an operator, a trainer, a placement pipeline. Not yours to deliver |
-| **War room** | Invisible to everyone who matters, dies when the DM transfers |
-| **Bauxite monitor** | Excellent, and part of this — but too narrow to carry a relationship on its own |
-| **Dropout model** | Block-level only without departmental data; the interesting version is walled |
+| Success rate per navigation | ~50% (later degrading to 0% under sustained load) |
+| Retrying the same URL in the same session | Never recovers — 12/12 failures |
+| Retrying in a **fresh** session | Recovers roughly half the time |
+| Slowing down to one request per 12s | **No improvement** — so not classic rate limiting |
+| Pinning the `X-Oracle-BMC-LBS-Route` cookie | Slightly better, not reliable |
+| Full browser headers (`Sec-Fetch-*`, `Referer`) | Necessary; without them, near-total failure |
 
-The Ledger subsumes the bauxite monitor as one layer, needs nothing from anyone, and produces a number a politician can say out loud.
+The per-hop failure compounds: a 4-hop path (state → district → block →
+panchayat → report) succeeds **about 6%** of the time per attempt, so the only
+workable strategy is to replay the entire path in a fresh session and keep
+going until one run survives. That is what `Navigator.walk` does.
+
+### 3. There is a hard throttle that outlasts the session
+
+After roughly 25–40 navigations from one IP, success goes to 0% and stays
+there for several minutes, regardless of
+
+[Truncated: showing chars 0-2500 of 62424. Pass start_char=2500 to continue.]
+
+## Doc: `docs/research/01-pitch-brief.md`
+# AI Project Ideas for Jharkhand — Pitch Brief (v4)
+
+**Prepared for:** A pitch routed through the Hon'ble MP, Lohardaga (ST) — Sukhdeo Bhagat, INC
+**Constituency:** All of Gumla + Lohardaga districts, part of Ranchi (Mandar). ST-reserved.
+**Revised:** 26 October 2026 — *v4. The Oraon constraint has lifted. Lohardaga is back in play.*
 
 ---
 
-## 2. The three questions it answers, per panchayat
+## 0. What changed from v3, and why
 
-For each of Gumla's 159 and Lohardaga's 66 gram panchayats:
+v3 assumed Oraon's rivalry forced a retreat to Gumla. **That assumption no longer holds, and the evidence is specific rather than impressionistic.**
 
-**1. Is money reaching people on time?**
-MGNREGA mandates wage payment within 15 days. The portal publishes payment dates at muster-roll level. Nobody aggregates it. You will.
+In January 2026, on the **PESA rules** (Panchayats Extension to Scheduled Areas), Oraon broke with his own party — telling an internal Congress meeting he would stand "with the community" against the party line if tribal concerns were ignored. What happened next is the useful part:
 
-**2. Is the ground actually changing?**
-Satellite, ten years: forest cover, surface water, built-up area, and night-time light intensity. All free, all open, all independent of the state.
+- **No other Congress MLA or MP backed him.** He stood alone.
+- The **state Congress leadership publicly praised the PESA rules** as being in the state's interest.
+- **Your uncle was named among those who publicly counted the merits of the notification** — the opposite corner, and the winning one. ([Dainik Jagran, 8 Jan 2026](https://www.jagran.com/jharkhand/ranchi-jharkhand-congress-pesa-conflict-rameshwar-oraon-isolated-40100854.html))
+- Oraon has been **dropped from the cabinet** and **summoned by the ED** in the liquor policy case ([TOI](https://timesofindia.indiatimes.com/city/ranchi/ex-minister-oraon-appears-before-ed-in-liquor-scam-case/articleshowprint/132243143.cms)).
 
-**3. Where do those two disagree?**
-Rank panchayats by *spend* against *change*. The top-right is money that worked. The bottom-right is money that did not. That gap is the entire product.
+**So the position is not "avoid the contested district." It is: your uncle is inside the party mainstream and Oraon is outside it.** That is an offensive position, not a defensive one — and the plan should change accordingly.
 
----
+### What changes in practice
 
-## 3. Why it is dependency-free
-
-| Layer | Source | Permission needed |
+| | v3 (defensive) | v4 (current) |
 |---|---|---|
-| Wages, work, employment | `nrega.nic.in` — public to panchayat level | None |
-| Forest, water, built-up | Sentinel-2 (10 m) + Sentinel-1 SAR | None (Copernicus open licence) |
-| Night-time lights | VIIRS monthly composites (NOAA/EOG) | None |
-| Population, SC/ST, literacy | Census 2011 | None |
-| Panchayat boundaries | Census / OpenStreetMap | None |
-| Scheme spend | eGramSwaraj, state budget docs | None |
+| **Lead district** | Gumla only | **Lohardaga and Gumla together**, jointly branded |
+| **Why** | Avoid Oraon | Lohardaga is the namesake seat and the MP's to lead; Gumla adds scale and a JMM partner |
+| **Oraon's role** | Give him a face-saver | Give him a **technical stake** in a project that answers his own argument (see §1) |
+| **Tone** | Never look anti-Oraon | **Still never look anti-Oraon** — but for a different reason (see §5) |
 
-No MOU. No sandbox. No RTI. No minister. You could start this evening.
+**Gumla does not drop out.** It stays co-lead for three unchanged reasons: it is more than twice Lohardaga's size (10.25 lakh vs ~4.6 lakh), it is **68.94% ST**, and **Chamra Linda** — JMM minister for ST/SC Welfare, MLA from Bishunpur — is your brid
+
+[Truncated: showing chars 0-2500 of 22737. Pass start_char=2500 to continue.]
+
+## Doc: `docs/research/02-deliverability-assessment.md`
+# Deliverability Assessment — the five ideas, honestly
+
+**Question asked:** which of these can actually be delivered end to end?
+**Answer:** two properly, one partially, two not by you.
+
+This document is deliberately harder on the ideas than the pitch brief. The brief was written to help you win a room. This one is written to stop you promising something you can't finish — which in a government relationship is a much more expensive failure than not pitching at all.
 
 ---
 
-## 4. The honest technical correction
+## 0. First, "delivered" has to mean something specific
 
-I was too optimistic in the earlier notes about verifying individual assets from space. At 10 m resolution:
+There are three different things, and conflating them is how people end up with a PowerPoint and no product:
 
-| Claimed asset
+| | What it means | Who can do it |
+|---|---|---|
+| **A. Build the software** | Code exists, runs, does the thing | You / a small team |
+| **B. Produce the evidence** | A validated model, a costed design, a demonstrated result on real data | You, mostly |
+| **C. Put it into use** | Real users, real decisions, sustained funding, someone accountable for it | Only with a state partner |
 
-[Truncated at 2500 characters]
+**Only #4 and #3 reach (B) without anyone's permission. Only #3 and #5 can realistically reach (C), and #5 is barely worth reaching.** That is the honest shape of this.
+
+---
+
+## 1. The one technical fact that changes the flagship
+
+I checked the language stack, because Idea 1 depends entirely on it.
+
+- **Bhashini** — the national language platform — covers India's **22 scheduled languages**. **Kurukh, Mundari and Kharia are not among them.** They are not scheduled languages.
+- **AdiBhashaa** (2025) is the first open tribal-language resource: **20,000 sentence pairs each** for Bhili, Mundari, Gondi and Santali — [paper](https://ar5iv.labs.arxiv.org/html/2512.04765). It is **text-only machine translation**. It is genuinely useful and it exists — Mundari is covered.
+- I could not identify **any speech corpus** for Kurukh or Kharia.
+
+**So the pitched product — "a villager calls and speaks Kurukh, the AI understands" — requires building an ASR system for a language with no ASR training data.** That is 6–12 months of fieldwork (recording, transcription, validation with native speakers) before a single user can talk to it. It is not a 90-day pilot. AdiBhashaa's own authors note that even *text* translation into these languages underperforms translation out of them, and that fine-tuning beats few-shot LLMs — meaning you cannot shortcut this with a general model.
+
+**This does not kill the idea. It kills the version of it in the brief.**
+
+**What is actuall
+
+[Truncated: showing chars 0-2500 of 12351. Pass start_char=2500 to continue.]
+
+## Doc: `docs/research/03-buildable-without-permission.md`
+# Buildable-Without-Permission: Ideas That Need Nobody's Yes
+
+**Question:** beyond the mining monitor, what else can be taken from zero to a working public product with little or no external dependency — and that a leader or funder will find compelling?
+
+---
+
+## 1. Why #4 worked (the actual recipe)
+
+The mining monitor wasn't lucky. It had five properties. Anything that reproduces them is buildable on your own:
+
+| Property | What it means |
+|---|---|
+| **1. Open data at source** | You can download it today, no MOU, no RTI, no phone call |
+| **2. No usage permission** | The licence permits publication (Copernicus, VIIRS, MGNREGA, Census are all open) |
+| **3. Verification at a distance** | You can check a claim without being physically there or being told the answer |
+| **4. Publishable output** | The result can stand in public without anyone's seal of approval |
+| **5. An audience that already exists** | Journalists, courts, auditors, activists, researchers, and officials who need evidence |
+
+The critical fifth property is what most "civic tech" ideas miss. If nobody wants the answer, you've built a hobby.
+
+**And the reframe that makes these politically welcome rather than hostile:** build things that give a leader *evidence they cannot otherwise get*. An MP who can say "I have independently verified that 40 of 61 roads claimed complete in Gumla are not built" is not attacking the government — he is doing oversight, which is his literal constitutional function, and he is doing it with receipts. That is welcome. What is unwelcome is an accusation without evidence.
+
+---
+
+## 2. The four families, and why they matter here
+
+### Family A — Satellite truth (the #4 family)
+
+**Data:** Sentinel-2 (10 m, 5-day), **Sentinel-1 SAR** (sees through monsoon cloud — critical in Jharkhand), Landsat (40+ year archive), **VIIRS nightlights** (monthly, 500 m), MODIS thermal/fire, GEDI forest structure. All free, all open, all downloadable without permission.
+
+**Why it is the strongest family:** satellite data is the only evidence source that is *simultaneously* independent of the state, current, georeferenced, and impossible to dispute on provenance.
+
+**The killer capability in Jharkhand specifically:** Sentinel-1 SAR works through the monsoon. Optical imagery is useless for four months a year here; radar is not. Almost nobody building civic tools in eastern India uses SAR. That is a real technical edge.
+
+### Family B — The state's own published numbers, cross-examined
+
+**Data:
+
+[Truncated: showing chars 0-2500 of 13249. Pass start_char=2500 to continue.]

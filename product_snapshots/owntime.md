@@ -4,43 +4,66 @@
 - **URL:** https://owntime.click
 - **Tagline:** Time tracking, expenses, and client invoicing for freelancers and small studios on macOS — buy once ($99 early-bird / $149), own forever.
 - **Detected Stack:** unknown
+- **Source Git SHA:** `ccffb0363a199280e461caff42c72e774383e285`
+- **Synced At:** 2026-12-01T09:42:40Z
 
 ## Notes
 Up to 3 people per license, local file on Mac, no subscription. Honest catch: no team dashboards, forecasting, auto-sending, or payment processing.
 
 ## Documentation Files
-- `AGENTS.md`
 - `APP_REVIEW.md`
 - `COMPETITIVE_BRIEF.md`
 - `CONTENT_50_IDEAS.md`
 - `COPY_AND_ROADMAP_PLAN.md`
-- `DEPLOY_RUNBOOK.md`
 - `DEVELOPMENT_PLAN.md`
 - `FEATURE_ROADMAP.md`
 - `LAUNCH_READINESS.md`
 - `OUTREACH.md`
 - `PERSONAS.md`
 - `PRODUCT_SCREENS.md`
-- `SECURITY.md`
-- `SECURITY_REVIEW.md`
 - `SITE_ARCHITECTURE.md`
 - `TOGGL_GAP_ANALYSIS.md`
-- `.agents/skills/reddit-automation/SKILL.md`
-- `.commandcode/taste/taste.md`
-- `.commandcode/taste/taste/taste.md`
-- `.netlify/functions-internal/___netlify-server-handler/README.md`
-- `.netlify/functions-internal/___netlify-server-handler/public/llms-full.txt`
-- `.netlify/functions-internal/___netlify-server-handler/public/llms.txt`
-- `.netlify/functions-internal/___netlify-server-handler/public/pricing.md`
-- `.netlify/functions-internal/___netlify-server-handler/public/robots.txt`
-- `.netlify/functions-internal/___netlify-server-handler/public/downloads/README.md`
-- `.netlify/static/llms-full.txt`
-- `.netlify/static/llms.txt`
-- `.netlify/static/pricing.md`
-- `.netlify/static/robots.txt`
-- `.netlify/static/downloads/README.md`
+- `audit/00-baseline.md`
+- `audit/02-data-privacy.md`
+- `audit/03-reliability.md`
+- `audit/04-performance.md`
+- `audit/05-scalability.md`
+- `audit/06-maintainability.md`
+- `audit/07-testing.md`
+- `audit/08-cicd-supply-chain.md`
+- `audit/09-finops.md`
+- `audit/10-ux-a11y.md`
+- `audit/11-adoption.md`
+- `audit/12-distribution.md`
+- `audit/13-revenue.md`
+- `audit/14-roadmap.md`
+- `audit/15-remediation-log.md`
+- `audit/_notes/app-ux.md`
+- `audit/_notes/devops.md`
+- `audit/_notes/web-dist.md`
+- `audit/_raw/app-build.txt`
+- `audit/_raw/app-tsc.txt`
+- `audit/_raw/app-vitest.txt`
+- `audit/_raw/bench-save.txt`
+- `audit/_raw/capture-probe-after.txt`
+- `audit/_raw/capture-probe.txt`
+- `audit/_raw/cargo-clippy.txt`
+- `audit/_raw/cargo-test.txt`
+- `audit/_raw/contrast-live-after.txt`
+- `audit/_raw/gitleaks-history.txt`
+- `audit/_raw/invoice-rounding.txt`
+- `audit/_raw/landing-build.txt`
+- `audit/_raw/live-headers-home.txt`
+- `audit/_raw/perf-entries-view-after.txt`
+- `audit/_raw/perf-entries-view.txt`
+- `audit/_raw/perf-other-views.txt`
+- `audit/_raw/semgrep.txt`
+- `audit/_raw/trivy.txt`
+- `audit/_raw/ux/contrast-personas.txt`
+- `audit/_raw/ux/contrast.txt`
 
 ## Recent Commits
+- `ccffb03 fix(buy): drop the embed checkout and the dead lemon.js hook`
 - `0a1330b copy(site): merge the blog CTA and download headline fragments`
 - `abe0ac9 copy(site): two bare negation lists and one heading`
 - `2004c81 copy(site): merge the last staccato negation fragments`
@@ -50,59 +73,6 @@ Up to 3 people per license, local file on Mac, no subscription. Honest catch: no
 - `dcc3937 docs(site): point downloads and upgrade advice at 0.4.12`
 - `becfc0a release: 0.4.12 artifacts and updater feed`
 - `e85512a docs(release): 0.4.12 changelog, feed notes and version stamps`
-- `7ddacd5 chore: bump to 0.4.12 in all five manifests`
-
-## Doc: `AGENTS.md`
-# AGENTS.md — owntime
-
-Guidance for AI agents working in this repository. Read before making changes.
-
-## Read this first — rules that are not optional
-
-**Never report something as missing, broken, or blocked from a single negative
-probe.** Prove the check can detect a *true positive* before you trust a negative.
-This has already gone wrong: an agent ran
-`security find-generic-password -s com.apple.gke.notary.tool -a writeamptyping-notary`,
-read "could not be found", and told the user the release was blocked and their
-notary credentials were gone. They were not. notarytool does not store its profile
-where that legacy search looks, so the probe was a false negative, and a working
-release was blocked on a check that could never have said "present".
-
-**Use the authoritative tool, never a lookalike.** For notarization credentials,
-the only valid test is:
-`xcrun notarytool history --keychain-profile writeamptyping-notary` — exit 0 means
-the profile works, and it lists real submission history.
-
-Everything a release needs is present on the dev machine (verified 2026-09-14,
-and again for the 0.4.11 release on 2026-10-20):
-the Developer ID `Developer ID Application: DataDab LLP ([REDACTED_TEAM_ID])` (listed by
-`security find-identity -v -p codesigning`), the updater key
-`~/.tauri/owntime.key`, and the notary profile above. (R2/wrangler is no longer
-needed: releases do not touch R2, see the deployment gotchas.) Do not tell the user
-a credential is missing without running the
-real command. If you cannot verify something, say you could not verify it — do not
-convert "I could not see it" into "it does not exist".
-
-**Never add a hard-failing gate on an unvalidated check.** `scripts/release.sh` has
-a preflight; a probe that reports false negatives there blocks working releases.
-Validate a new check positively before shipping it (make it fail on purpose once),
-or make it a warning instead of an exit.
-
-## What this repo is
-
-owntime is a buy-once, local-first time tracking + invoicing desktop app for solo
-consultants and small agencies. It competes with Harvest, Toggl Track, and Clockify
-on ownership: one-time license, local SQLite file, no servers.
-
-Key directories:
-
-- `app/` — the Tauri (Rust + React/TS) desktop app. Data in one SQLite file at
-  `~/Documents/owntime/timesheet.db` on the user's machine. Do not invent features
-  here without checking the code — many roadmap items are deliberately NOT built
-  (the anti-roadmap): no hosted team SaaS, no forecasting, no auto-sending
- 
-
-[Truncated at 2500 characters]
 
 ## Doc: `APP_REVIEW.md`
 # owntime — Product & Design Review
@@ -148,7 +118,7 @@ Key directories:
 | 1. Visibility of system status | **5** | Punch strip always visible; toasts on every action; live timer ticks seconds |
 | 2. Match system ↔ real world | **4** | "Mark sent/paid", invoice numbers, timesheet langua
 
-[Truncated at 2500 characters]
+[Truncated: showing chars 0-2500 of 7537. Pass start_char=2500 to continue.]
 
 ## Doc: `COMPETITIVE_BRIEF.md`
 # Competitive brief — owntime
@@ -190,7 +160,7 @@ Key success factor in this slice is not features. It is **exit cost**. Harvest/T
 - **Wins:** free tier is real; phone and watch; polish; teams.
 - **Loses:** invoi
 
-[Truncated at 2500 characters]
+[Truncated: showing chars 0-2500 of 6599. Pass start_char=2500 to continue.]
 
 ## Doc: `CONTENT_50_IDEAS.md`
 # owntime — Top 50 Content Ideas
@@ -218,4 +188,44 @@ Existing site is decision-stage only (`/vs/*`, `/pricing`, `/migration`, `/faq`)
 
 | # | Working title | Target query / topic | Stage | Format | Wh
 
-[Truncated at 2500 characters]
+[Truncated: showing chars 0-2500 of 11039. Pass start_char=2500 to continue.]
+
+## Doc: `COPY_AND_ROADMAP_PLAN.md`
+# Plan — Website copy first, then app #16, #22, #21, #19
+**Date:** 2026-08-25 · **Owner:** Amit · **Status:** Draft for approval before build
+**Skills:** `product-manager` (Square PRD + RICE + INVEST), `b2b-growth-strategist` (decision friction), `anti-ai-writing-style`
+
+---
+
+## Non-Goals — what we are NOT doing in this cut
+
+- **Not rebuilding the app’s core loops** (timer, entries, invoices, import) — they’re shippable, 77/100 in audit, don’t touch
+- **Not building team/multiplayer, Forecast, 100 integrations, or online payments** — anti-roadmap stays, they’d break the buy-once promise
+- **Not chasing traffic content** (SEO lists, thought leadership) — decision-stage only, per `b2b-growth-strategist`
+- **Not re-theming** — Punch-Card Modernism token set (`paper/ink/signal/paid`) and Space Grotesk / IBM Plex Mono stay
+- **Not adding net-new pages** — we’re rewriting the 5 that exist (`/`, `/migration`, `/industries`, `/legal`, `/privacy`), plus the 8 industry slugs’ *copy* only
+
+Why this matters: keeps the website work to ~3 days, not 3 weeks, so app work (#16 etc.) isn’t blocked.
+
+---
+
+## Square PRD — Website copy refactor
+
+### PROBLEM
+Small agencies who got the Harvest email (HN 49374920, r/freelance) land on our site and ask:
+- “Is this actually for me or for a generic ‘freelancer’?” (ICP blur — we say “small agencies & consultancies” but never name who it’s *not* for)
+- “Can I trust the import / PDF math?” (validation friction — dry-run proof lives in the *app*, not on marketing)
+- “How is this different from Clockify free or just staying?” (comparison friction — we avoid naming alternatives)
+- “What if you ghost me?” (founder risk — we bury the offline-forever answer in FAQ #1)
+
+Evidence from your files:
+- `OUTREACH.md` objection table: `Clockify is free / What if you abandon it? / No cloud sync? / Team features?` — the site doesn’t answer the first two above the fold
+- `APP_REVIEW.md` scored **Visibility 5, Help 2, Onboarding FAIL** — help/discoverability drags 77/100
+- `TOGGL_GAP_ANALYSIS.md`: you’ve marked *Teams, SSO, approvals* as ⛔ — but the site never says so, so wrong-fit leads enter the funnel
+
+Current workaround for buyers: email you. That’s our concierge, not a funnel.
+
+### SOLUTION
+Rewrite the 5 pages + 8 industry slugs in place, decision-stage first, using buyer’s exact language (“we got the email”, “my history hostage”, “$130 to far more overnight”). Every claim gets a constraint. Every feature gets proof you can verify without scrolling
+
+[Truncated: showing chars 0-2500 of 9751. Pass start_char=2500 to continue.]

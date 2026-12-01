@@ -88,6 +88,17 @@ To use the Mistral Studio browser UI (`https://chat.mistral.ai/managed-agents/gt
    ```
 4. Optionally set `GTM_ENABLE_GITHUB_CONNECTOR=1` if you have connected the GitHub connector in Mistral Studio.
 
+## Safety, Cost & Compliance Controls
+
+- **Snapshots are redacted**: `sync-products` skips hidden dirs, secrets, and ops runbooks (`AGENTS.md`, `CLAUDE.md`, `*deploy*`, `*runbook*`, `*security*`, `*audit*`, ...), picks docs by `docs_globs`, strips IPs, SSH commands, key ids, UUIDs, personal emails and home paths, and records the source git SHA + sync time. Always re-run it before deploying.
+- **Snapshot reads are section-addressable**: in cloud mode `scan_product_repo` returns a ~2k-char summary plus a section index; `read_product_file` takes a section name (e.g. `CHANGELOG.md`) and pages long content via `start_char`.
+- **Web**: SSRF guard allows only globally-routable IPs (CGNAT/Tailscale blocked), pins the resolved IP, caps redirects at 4; results are cached (`GTM_WEB_CACHE_TTL_SECONDS`) and paid calls are capped (`GTM_PAID_CALLS_PER_HOUR`); 404/410 never trigger paid scrapes. Fetched text is wrapped in untrusted-content markers.
+- **Dispatch**: audit entry is written *before* the webhook POST (`pending_webhook` → `dispatched_to_webhook` / `webhook_failed`); `GTM_WEBHOOK_URL` must be HTTPS; set `GTM_WEBHOOK_SECRET` for `X-GTM-Signature: sha256=...` HMAC; `GTM_DRY_RUN=1` forces dry runs; webhook URLs never appear in errors.
+- **Outputs**: atomic writes, previous versions kept in `outputs/<slug>/.history/`, HTML gets a no-network CSP and external scripts stripped.
+- **Compliance**: per-product `compliance_rules` in `products.yaml` (Klinote/HIPAA, NSE Swing Scanner/SEBI, EntryLedger/GST) are surfaced to every subagent.
+- **Loops**: `GTM_MAX_ITERATIONS` (30), `GTM_SUBAGENT_MAX_ITERATIONS` (12), `GTM_MAX_CONCURRENT_SUBAGENTS` (4).
+- **Logs**: structured JSON events on stderr (`GTM_LOG_LEVEL`).
+
 ## Tests
 
 ```bash

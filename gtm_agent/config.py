@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import tempfile
 from pathlib import Path
 
 import yaml
@@ -25,8 +26,18 @@ class ProductEntry(BaseModel):
     stage: str | None = None
     notes: str | None = None
     docs_globs: list[str] = Field(
-        default_factory=lambda: ["README*", "CHANGELOG*", "docs/**/*.md", "*.md"]
+        default_factory=lambda: [
+            "README*",
+            "CHANGELOG*",
+            "*pricing*",
+            "PRICING*",
+            "docs/**/*.md",
+            "*.md",
+        ]
     )
+    # Regulated-domain guardrails injected into every subagent's view of the product
+    # (e.g. HIPAA for clinical tools, SEBI for investment tools, GST for tax tools).
+    compliance_rules: list[str] = Field(default_factory=list)
 
 
 def validate_slug(slug: str) -> str:
@@ -57,9 +68,45 @@ def resolve_confined_path(base_dir: Path, relative_path: str) -> Path:
     return target_resolved
 
 
+DEFAULT_MODEL = "mistral-large-latest"
+_MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{1,127}$")
+
+
 def get_model_name() -> str:
-    """Return the configured Mistral model name."""
-    return os.environ.get("GTM_MODEL", "deepseek-v4-1-flash-1017").strip() or "deepseek-v4-1-flash-1017"
+    """Return the configured Mistral model name (stable default; fail fast on garbage)."""
+    model = os.environ.get("GTM_MODEL", "").strip() or DEFAULT_MODEL
+    if not _MODEL_RE.match(model):
+        raise ValueError(
+            f"GTM_MODEL={model!r} is not a valid model identifier. "
+            f"Unset it to use the default ({DEFAULT_MODEL})."
+        )
+    return model
+
+
+def env_flag(name: str, default: bool = False) -> bool:
+    """Parse a boolean environment flag (1/true/yes/on)."""
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def atomic_write_bytes(path: Path, data: bytes) -> None:
+    """Write `data` to `path` atomically (temp file in same dir + os.replace)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def products_config_path() -> Path:
@@ -106,13 +153,15 @@ def load_products(config_path: Path | None = None) -> list[ProductEntry]:
 def save_products(entries: list[ProductEntry], config_path: Path | None = None) -> Path:
     """Persist registered products to `products.yaml`."""
     path = config_path or products_config_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
-        "products": [entry.model_dump(exclude_none=True) for entry in entries]
+        "products": [
+            {"slug": entry.slug, "name": entry.name}
+            | entry.model_dump(exclude_none=True, exclude_defaults=True)
+            for entry in entries
+        ]
     }
-    path.write_text(
-        yaml.safe_dump(payload, sort_keys=False, allow_unicode=True),
-        encoding="utf-8",
+    atomic_write_bytes(
+        path, yaml.safe_dump(payload, sort_keys=False, allow_unicode=True).encode("utf-8")
     )
     return path
 
