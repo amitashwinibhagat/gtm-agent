@@ -140,10 +140,10 @@ def test_snapshot_excludes_hidden_and_ops_docs_and_redacts(
     repo = tmp_path / "repo"
     (repo / ".commandcode").mkdir(parents=True)
     (repo / ".commandcode" / "taste.md").write_text("hidden taste\n", encoding="utf-8")
-    (repo / "AGENTS.md").write_text("ssh root@[REDACTED_HOST] do-things\n", encoding="utf-8")
+    (repo / "AGENTS.md").write_text("ssh root@203.0.113.7 do-things\n", encoding="utf-8")
     (repo / "DEPLOY.md").write_text("deploy secrets\n", encoding="utf-8")
     (repo / "README.md").write_text(
-        "# Tool\nContact [REDACTED_EMAIL]. Server [REDACTED_IP]. Issuer [REDACTED_ISSUER]\n",
+        "# Tool\nContact someone@yahoo.com. Server 198.51.100.23. Issuer 00000000-1111-4222-8333-444444444444\n",
         encoding="utf-8",
     )
     (repo / "CHANGELOG.md").write_text("## 1.0\nInitial\n" + "y" * 4000, encoding="utf-8")
@@ -151,7 +151,7 @@ def test_snapshot_excludes_hidden_and_ops_docs_and_redacts(
     entry = ProductEntry(slug="tool", name="Tool", local_path=str(repo))
 
     text = sync_product_snapshot(entry).read_text(encoding="utf-8")
-    for leaked in ("hidden taste", "AGENTS.md", "DEPLOY.md", "[REDACTED_IP]", "[REDACTED_IP]", "yahoo", "[REDACTED_ISSUER]", str(tmp_path)):
+    for leaked in ("hidden taste", "AGENTS.md", "DEPLOY.md", "203.0.113.7", "198.51.100.23", "yahoo", "00000000-1111", str(tmp_path)):
         assert leaked not in text, leaked
     assert "## Doc: `CHANGELOG.md`" in text
     assert "## Doc: `pricing.md`" in text
@@ -161,13 +161,13 @@ def test_snapshot_excludes_hidden_and_ops_docs_and_redacts(
 
 def test_redaction_drops_infra_lines() -> None:
     raw = (
-        './build.sh --api-key "[REDACTED_KEY_ID]" --api-issuer "abc"\n'
-        "Developer ID `DataDab LLP ([REDACTED_TEAM_ID])`\n"
-        "key at ~/private_keys/AuthKey_[REDACTED_KEY_ID].p8\n"
+        './build.sh --api-key "ABCDE12345" --api-issuer "abc"\n'
+        "Developer ID `DataDab LLP (ZZZ99ZZZ99)`\n"
+        "key at ~/private_keys/AuthKey_ABCDE12345.p8\n"
         "Plain product sentence.\n"
     )
     out = redact_sensitive_text(raw)
-    assert "[REDACTED_KEY_ID]" not in out and "[REDACTED_TEAM_ID]" not in out
+    assert "ABCDE12345" not in out and "ZZZ99ZZZ99" not in out
     assert "Plain product sentence." in out
 
 
