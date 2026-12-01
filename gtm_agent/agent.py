@@ -8,6 +8,7 @@ from mistralai import agents
 from mistralai.vibe_agents.sdk.authoring.secrets import MistralSecret
 
 from gtm_agent.config import get_model_name
+from gtm_agent.logging_utils import log_event
 from gtm_agent.policies import build_gtm_permission_policy
 from gtm_agent.subagents import ALL_SUBAGENTS
 from gtm_agent.tools.external_tools import dispatch_external_action
@@ -56,8 +57,10 @@ def build_gtm_agent(
     if os.environ.get("GTM_ENABLE_GITHUB_CONNECTOR", "0").strip() == "1":
         connectors.append(agents.connector("github"))
 
+    resolved_model = model or get_model_name()
+    log_event("agent_built", model=resolved_model, secrets_bound=sorted(WORKER_SECRETS))
     return agents.Agent(
-        model=model or get_model_name(),
+        model=resolved_model,
         name="gtm-orchestrator",
         description=(
             "Multi-agent Go-To-Market orchestrator for software products: codebase product analysis, "
