@@ -5,7 +5,7 @@
 - **Tagline:** AP GST supplier invoice extraction and validation for Indian manufacturers (₹1.40/page flat; ₹1.20/page >40k/mo).
 - **Detected Stack:** unknown
 - **Source Git SHA:** `40f8aea148d5a787970a0182e7545742d8c45251`
-- **Synced At:** 2026-12-01T09:42:40Z
+- **Synced At:** 2026-12-01T09:54:49Z
 
 ## Notes
 Checks arithmetic, GSTIN checksum, and tax consistency; flags exceptions to humans. Does not post directly into Tally/Busy/Zoho/SAP; outputs clean batch files; not GST-registered.
@@ -237,7 +237,7 @@ components:
 
 A modern rendering of an Indian accounts ledger — paper, green-black ink, rulings, perforations, rubber stamps — not retro pastiche. The console is furniture a clerk works in all day; marketing is the same book opened to the title pa
 
-[Truncated: showing chars 0-2500 of 11081. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 11081 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `PRODUCT.md`
 # Product
@@ -275,4 +275,4 @@ Second, equally binding: **ERP-agnostic workflow.** The batch is a register file
 - Ritual: AP clerk keys or reviews a queue; CFO cares at filing time. Downloading a batch does not post entries anywhere.
 - Surfaces in this repo: `site/` stati
 
-[Truncated: showing chars 0-2500 of 5748. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 5748 chars. The rest is only readable when the local repo is available.]

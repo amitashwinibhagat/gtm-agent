@@ -5,7 +5,7 @@
 - **Tagline:** Context-aware, on-device macOS voice dictation that matches the tone of the app you are in ($69.99 early-bird / $139.99 once).
 - **Detected Stack:** unknown
 - **Source Git SHA:** `76368c28170591ed7bc17247f593e3a2028701c4`
-- **Synced At:** 2026-12-01T09:42:40Z
+- **Synced At:** 2026-12-01T09:54:49Z
 
 ## Notes
 Companion marketing website lives at ~/Projects/echoflow-website. Local Whisper + on-device cleanup; free rewrite palette stays usable after trial.
@@ -181,7 +181,7 @@ Usage rules:
 
 When the first 500 verified paid licenses are sold (the 
 
-[Truncated: showing chars 0-2500 of 5809. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 5809 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `Docs/Marketing/Brand-Voice-and-Tone-Guide.md`
 # Brand Voice & Tone Guide
@@ -221,7 +221,7 @@ These are non-negotiables. Anyone publishing Echo Flow copy must follow them. If
 - On-device processing is the baseline architecture, and it's our strongest verifiable proof — but it is not the universal headline.
 - **Lead with privacy only for privacy-intent audiences** (priva
 
-[Truncated: showing chars 0-2500 of 9734. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 9734 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `Docs/Marketing/Chat-and-DM-Share-Kit.md`
 # Chat & DM Share Kit — Echo Flow
@@ -264,7 +264,7 @@ A short channel-deployment guide for chat and DM shares — WhatsApp, Telegram, 
 - **Disclosure:** in any community where you're not obviously the developer, say you built it. Undisclosed affiliation burns accounts.
 - **Competitors:** CW-* snip
 
-[Truncated: showing chars 0-2500 of 4058. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 4058 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `Docs/Marketing/Competitive-Landscape-and-Battle-Cards.md`
 # Competitive Landscape & Battle Cards
@@ -299,4 +299,4 @@ So anyone in an Echo Flow ad / post / support thread / Reddit reply knows the an
 
 **VoiceInk** — verified 2026-08-23 via [github.com/beingpax/VoiceInk](https://github.com/beingpax/VoiceInk) (repo active, pushed 2026-08-22, ~6.0k stars) and [tryvoiceink.com](https://tryvoiceink.com): 
 
-[Truncated: showing chars 0-2500 of 19681. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 19681 chars. The rest is only readable when the local repo is available.]

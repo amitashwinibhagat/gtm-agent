@@ -5,7 +5,7 @@
 - **Tagline:** B2B SaaS AI visibility (GEO) and messaging agency ($499–$18,000 fixed audits/rebuilds; $9,000/mo content system).
 - **Detected Stack:** unknown
 - **Source Git SHA:** `ab948c633da85f0dcab9d9b8700d807a42a8d91b`
-- **Synced At:** 2026-12-01T09:42:40Z
+- **Synced At:** 2026-12-01T09:54:50Z
 
 ## Notes
 One-person diagnostic-first agency for $3M–$50M B2B SaaS companies, with free tools and research index as front door.

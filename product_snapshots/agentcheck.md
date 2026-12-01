@@ -5,7 +5,7 @@
 - **Tagline:** Calibrated verification proxy, meter, and eval harness for AI agent tool calls.
 - **Detected Stack:** Python, Docker
 - **Source Git SHA:** `2aeeb3f629a7824ca25066959730f6279cc67474`
-- **Synced At:** 2026-12-01T09:42:40Z
+- **Synced At:** 2026-12-01T09:54:50Z
 
 ## Notes
 Free OSS core; hosted plans planned (₹2,999–₹9,999/mo, signup not yet open). Honest catch: no production customer data yet; numbers are from internal/demo corpora.
@@ -276,7 +276,7 @@ Legibility floor (from a detector pass over the static UI, 2026-09-17):
 functional and interactive text is at least **11px**, body text at least
 **12px**. The queue count label
 
-[Truncated: showing chars 0-2500 of 6633. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 6633 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `MONETIZATION.md`
 # Monetization and licensing
@@ -323,7 +323,7 @@ Why not the alternatives, honestly:
 | **BSL / source-available** | Not open source by OSI definition. It kills the community and contributor argument that the battlecard says is the biggest gap against Promptfoo and Langfuse. Adopt it only if a cloud vendor actually strip-mines you. |
 | **MIT** | No patent grant. Fine, but strictly worse than Apache for th
 
-[Truncated: showing chars 0-2500 of 11273. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 11273 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `PLAN.md`
 # AgentCheck — Plan
@@ -372,4 +372,4 @@ browser UI, red team 3.2% ASR post-screen (judge-alone 6.4%).
       lint, not in traffic).
 - [x] **D3 — Live decision str
 
-[Truncated: showing chars 0-2500 of 5686. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 5686 chars. The rest is only readable when the local repo is available.]

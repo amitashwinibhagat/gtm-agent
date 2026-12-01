@@ -120,6 +120,7 @@ TEXT_EXTENSIONS = {
 
 MAX_FILE_BYTES = 512 * 1024
 SCAN_SNAPSHOT_SUMMARY_CHARS = 2000
+SNAPSHOT_DOC_CHARS = 2500
 
 # --- Redaction -----------------------------------------------------------------
 
@@ -469,6 +470,8 @@ def scan_product(entry: ProductEntry) -> dict[str, Any]:
 
 def _page(text: str, start_char: int, max_chars: int) -> str:
     start = max(0, start_char)
+    if start >= len(text) and text:
+        return f"[start_char={start} is past the end of this content ({len(text)} chars). Nothing more to read.]"
     chunk = text[start : start + max_chars]
     end = start + len(chunk)
     if end < len(text):
@@ -652,7 +655,13 @@ def sync_product_snapshot(entry: ProductEntry) -> Path:
 
     for rel_doc in info.get("selected_docs", []):
         try:
-            doc_text = read_product_doc(entry, rel_doc, max_chars=2500)
+            full = read_product_doc(entry, rel_doc, max_chars=MAX_FILE_BYTES)
+            doc_text = full[:SNAPSHOT_DOC_CHARS]
+            if len(full) > SNAPSHOT_DOC_CHARS:
+                doc_text += (
+                    f"\n\n[Snapshot excerpt: first {SNAPSHOT_DOC_CHARS} of {len(full)} chars. "
+                    "The rest is only readable when the local repo is available.]"
+                )
             sections.extend(["", f"## Doc: `{rel_doc}`", doc_text])
         except Exception:
             continue

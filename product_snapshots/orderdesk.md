@@ -5,7 +5,7 @@
 - **Tagline:** WhatsApp order book and web dashboard for Indian Instagram and WhatsApp resellers (₹499/mo early, then ₹999/mo).
 - **Detected Stack:** unknown
 - **Source Git SHA:** `3c139da1a06cbcd2f5e8f4d0e320c228be3c61b3`
-- **Synced At:** 2026-12-01T09:42:40Z
+- **Synced At:** 2026-12-01T09:54:49Z
 
 ## Notes
 Hindi/English WhatsApp commands (PAID 104 / भुगतान 104), Meta template payment reminders, nightly digest. AI never marks orders paid without seller confirmation.
@@ -210,7 +210,7 @@ Per validate-idea: sell the outcome manually before automating.
 sellers(id, wa_number, name, plan, razorpay_sub_id, timezone)
 orders(id, s
 
-[Truncated: showing chars 0-2500 of 5089. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 5089 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `OUTREACH.md`
 # Outreach Kit — orderdesk (pilot recruitment v2)
@@ -269,7 +269,7 @@ landing page waitlist form (`yourdomain.in`) or a direct `wa.me` chat.
 ## 4 · Reddit follow-up — r/SomebodyMakeThis thread 1vsv7at
 > Update from the person building this: the automated v
 
-[Truncated: showing chars 0-2500 of 4780. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 4780 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `PRODUCT_SCREENS.md`
 # Product Plan — Screen by Screen · `orderdesk`
@@ -322,4 +322,4 @@ Reply: PAID 104 / SHIP 104 / CANCEL 104
 Namaste Priya 🙏
 Your order #104 from [Sel
 
-[Truncated: showing chars 0-2500 of 6419. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 6419 chars. The rest is only readable when the local repo is available.]

@@ -146,7 +146,7 @@ def test_snapshot_excludes_hidden_and_ops_docs_and_redacts(
         "# Tool\nContact [REDACTED_EMAIL]. Server [REDACTED_IP]. Issuer [REDACTED_ISSUER]\n",
         encoding="utf-8",
     )
-    (repo / "CHANGELOG.md").write_text("## 1.0\nInitial\n", encoding="utf-8")
+    (repo / "CHANGELOG.md").write_text("## 1.0\nInitial\n" + "y" * 4000, encoding="utf-8")
     (repo / "pricing.md").write_text("$29 once\n", encoding="utf-8")
     entry = ProductEntry(slug="tool", name="Tool", local_path=str(repo))
 
@@ -156,6 +156,7 @@ def test_snapshot_excludes_hidden_and_ops_docs_and_redacts(
     assert "## Doc: `CHANGELOG.md`" in text
     assert "## Doc: `pricing.md`" in text
     assert "Source Git SHA" in text
+    assert "start_char" not in text  # cloud excerpts must not advertise unreachable paging
 
 
 def test_redaction_drops_infra_lines() -> None:
@@ -186,6 +187,7 @@ def test_snapshot_section_reads_and_paging(tmp_path: Path, monkeypatch: pytest.M
     assert "v2 shipped" in changelog and "start_char=" in changelog
     tail = read_product_doc(entry, "CHANGELOG.md", start_char=12000)
     assert "x" in tail
+    assert "past the end" in read_product_doc(entry, "CHANGELOG.md", start_char=99999)
     with pytest.raises(FileNotFoundError, match="Available sections"):
         read_product_doc(entry, "nope.md")
 

@@ -5,7 +5,7 @@
 - **Tagline:** Free public-interest MGNREGA Stage I wage-paperwork scoreboard across 225 gram panchayats in Jharkhand.
 - **Detected Stack:** Python
 - **Source Git SHA:** `2cfed10f268d21f4a92edcbba78d21ee1c756013`
-- **Synced At:** 2026-12-01T09:42:40Z
+- **Synced At:** 2026-12-01T09:54:50Z
 
 ## Notes
 Non-commercial public good (grant-funded ambition). Explicitly notes it measures Stage I paperwork, not bank disbursement.
@@ -194,7 +194,7 @@ going until one run survives. That is what `Navigator.walk` does.
 After roughly 25–40 navigations from one IP, success goes to 0% and stays
 there for several minutes, regardless of
 
-[Truncated: showing chars 0-2500 of 62424. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 62424 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `docs/research/01-pitch-brief.md`
 # AI Project Ideas for Jharkhand — Pitch Brief (v4)
@@ -229,7 +229,7 @@ In January 2026, on the **PESA rules** (Panchayats Extension to Scheduled Areas)
 
 **Gumla does not drop out.** It stays co-lead for three unchanged reasons: it is more than twice Lohardaga's size (10.25 lakh vs ~4.6 lakh), it is **68.94% ST**, and **Chamra Linda** — JMM minister for ST/SC Welfare, MLA from Bishunpur — is your brid
 
-[Truncated: showing chars 0-2500 of 22737. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 22737 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `docs/research/02-deliverability-assessment.md`
 # Deliverability Assessment — the five ideas, honestly
@@ -269,7 +269,7 @@ I checked the language stack, because Idea 1 depends entirely on it.
 
 **What is actuall
 
-[Truncated: showing chars 0-2500 of 12351. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 12351 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `docs/research/03-buildable-without-permission.md`
 # Buildable-Without-Permission: Ideas That Need Nobody's Yes
@@ -310,4 +310,4 @@ The critical fifth property is what most "civic tech" ideas miss. If nobody want
 
 **Data:
 
-[Truncated: showing chars 0-2500 of 13249. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 13249 chars. The rest is only readable when the local repo is available.]

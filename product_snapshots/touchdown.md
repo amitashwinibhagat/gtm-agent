@@ -5,7 +5,7 @@
 - **Tagline:** Per-trip travel eSIM with a 30-minute landing connectivity guarantee — no app, giftable, from $1.99.
 - **Detected Stack:** Node.js / TypeScript/JS
 - **Source Git SHA:** `8a9711d28f86d14d1425cbddaedccbe40a9c339c`
-- **Synced At:** 2026-12-01T09:42:40Z
+- **Synced At:** 2026-12-01T09:54:49Z
 
 ## Notes
 Sells certainty at wheels-down; refund if offline within 30 minutes of landing (when configured pre-flight).
@@ -234,7 +234,7 @@ against a market that clears near the wholesale floor at 20GB.
 `roamic.com` (Shopify storefront, brand Roamic, India/USD storefront) is **not** the
 `roamiapp.com` bran
 
-[Truncated: showing chars 0-2500 of 22720. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 22720 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `docs/reports/load-test-2026-11-01.md`
 # Load and concurrency test, 2026-11-01
@@ -297,7 +297,7 @@ signature of a saturated CPU, not a blocking bottleneck.
 the client sees `ECONNRESET`. `/api/health` (no DB, no logic) fails identically
 at the same concurrency, so it is the local 
 
-[Truncated: showing chars 0-2500 of 11086. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 11086 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `ARCHITECTURE.md`
 # Touchdown — Architecture
@@ -350,7 +350,7 @@ mirror in `apps/web/public/`, and `preflight` diffs them.
    prices from the committed wholesale dataset, then writes the order row and
    opens the provider session **concurrently**. A row failure is a 503 and never
 
-[Truncated: showing chars 0-2500 of 4752. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 4752 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `DESIGN.md`
 # DESIGN.md — Touchdown
@@ -402,4 +402,4 @@ Yellow + paper can feel budget airline if not craft-perfect. Commit fully: use y
 ## Install-email figure removed - 2026-11-18
 - User order: the purchase-emai
 
-[Truncated: showing chars 0-2500 of 16414. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 16414 chars. The rest is only readable when the local repo is available.]

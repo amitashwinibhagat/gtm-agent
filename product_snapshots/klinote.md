@@ -5,7 +5,7 @@
 - **Tagline:** Free, open-source, local-only macOS clinical scribe for therapists with sentence-level transcript citations.
 - **Detected Stack:** Rust
 - **Source Git SHA:** `b496502d6a3672e7fc98dc157abd63b43442d65f`
-- **Synced At:** 2026-12-01T09:42:40Z
+- **Synced At:** 2026-12-01T09:54:49Z
 
 ## Notes
 Nothing uploaded; refuses to invent unsaid details. Paid custom practice templates from $600 one-off (retired earlier $99/mo validation offer). Honest catch: working app, no pilot therapist/outcome data/EHR integration yet.
@@ -209,7 +209,7 @@ per encounter. It must never be:
 - a name, initials, or any part of a name
 - 
 
-[Truncated: showing chars 0-2500 of 7438. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 7438 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `docs/design/SCREENS.md`
 # Screens from the jobs
@@ -285,7 +285,7 @@ peers, same size:
 1. **Dictate the note** — you talk, empty room.
 2. *
 
-[Truncated: showing chars 0-2500 of 6954. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 6954 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `docs/design/UX-FLOW.md`
 # UX flow — the hour after the session
@@ -359,7 +359,7 @@ One instruction, on the note: **Click a sentence.**
 
 They click. The words that produced it appea
 
-[Truncated: showing chars 0-2500 of 6903. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 6903 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `docs/design/UX-PLAN.md`
 # UX Plan — Klinote
@@ -408,4 +408,4 @@ but they are surfaces, not durable systems. The clinical letter is the only one
 of the seven that can carry navigation, quiet and dense content, every
 interaction state, and a substantially different future su
 
-[Truncated: showing chars 0-2500 of 18882. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 18882 chars. The rest is only readable when the local repo is available.]

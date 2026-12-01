@@ -5,7 +5,7 @@
 - **Tagline:** Zero-cost serverless Nifty 500 swing-trade screener with 7 fail-closed gates and a public track-record report card.
 - **Detected Stack:** unknown
 - **Source Git SHA:** `4be6562b9a8eb0d082a0155317403538c4e11250`
-- **Synced At:** 2026-12-01T09:42:40Z
+- **Synced At:** 2026-12-01T09:54:50Z
 
 ## Notes
 Free experimental product; publishes 5/10/20-day outcomes including losses. Not investment advice / not a registered research analyst.
@@ -179,7 +179,7 @@ minute, to test the fix in 1.8.1 rather than trust it.
 
 `drift_minutes=75` is a test artefact: the probe delib
 
-[Truncated: showing chars 0-2500 of 67276. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 67276 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `CONTRIBUTING.md`
 # Contributing
@@ -312,7 +312,7 @@ Test count by file (`backend/tests/` unless noted; 286 total):
 | Endpoint called without `index`/`from_date`/`to_date`. NSE answers `200` + body `Missing index`, so `resp.json()` raised and the adapter reported `source_failed` forever. | Live curl: `200 /api/corporates-corporateActions` → `Missing index`; with params → a 58-row JSON array. | `NSE_CA_ENDPOINT` + explicit `index=equities&from_date=DD-MM-YYYY&to_date=DD-MM-YYYY`; date window is `[today-3d, today+lookahead]`. |
 | `datetime.fromisoformat("06-Nov-2026")` raises, so *every* row was skipped and `_has_excluded_action_within` always returned `False` — the gate would have silently passed a split on the day it happened. | Direct call returned `False` for an ex-date of that same day. | `parse_action_d
 
-[Truncated: showing chars 0-2500 of 17599. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 17599 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `PRODUCT.md`
 # Product
@@ -373,4 +373,4 @@ could not truthfully copy a self-auditing track record.
   a required source is unavailable.
 - The scan
 
-[Truncated: showing chars 0-2500 of 4394. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 4394 chars. The rest is only readable when the local repo is available.]

@@ -5,7 +5,7 @@
 - **Tagline:** Time tracking, expenses, and client invoicing for freelancers and small studios on macOS — buy once ($99 early-bird / $149), own forever.
 - **Detected Stack:** unknown
 - **Source Git SHA:** `ccffb0363a199280e461caff42c72e774383e285`
-- **Synced At:** 2026-12-01T09:42:40Z
+- **Synced At:** 2026-12-01T09:54:49Z
 
 ## Notes
 Up to 3 people per license, local file on Mac, no subscription. Honest catch: no team dashboards, forecasting, auto-sending, or payment processing.
@@ -118,7 +118,7 @@ Up to 3 people per license, local file on Mac, no subscription. Honest catch: no
 | 1. Visibility of system status | **5** | Punch strip always visible; toasts on every action; live timer ticks seconds |
 | 2. Match system ↔ real world | **4** | "Mark sent/paid", invoice numbers, timesheet langua
 
-[Truncated: showing chars 0-2500 of 7537. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 7537 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `COMPETITIVE_BRIEF.md`
 # Competitive brief — owntime
@@ -160,7 +160,7 @@ Key success factor in this slice is not features. It is **exit cost**. Harvest/T
 - **Wins:** free tier is real; phone and watch; polish; teams.
 - **Loses:** invoi
 
-[Truncated: showing chars 0-2500 of 6599. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 6599 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `CONTENT_50_IDEAS.md`
 # owntime — Top 50 Content Ideas
@@ -188,7 +188,7 @@ Existing site is decision-stage only (`/vs/*`, `/pricing`, `/migration`, `/faq`)
 
 | # | Working title | Target query / topic | Stage | Format | Wh
 
-[Truncated: showing chars 0-2500 of 11039. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 11039 chars. The rest is only readable when the local repo is available.]
 
 ## Doc: `COPY_AND_ROADMAP_PLAN.md`
 # Plan — Website copy first, then app #16, #22, #21, #19
@@ -228,4 +228,4 @@ Current workaround for buyers: email you. That’s our concierge, not a funnel.
 ### SOLUTION
 Rewrite the 5 pages + 8 industry slugs in place, decision-stage first, using buyer’s exact language (“we got the email”, “my history hostage”, “$130 to far more overnight”). Every claim gets a constraint. Every feature gets proof you can verify without scrolling
 
-[Truncated: showing chars 0-2500 of 9751. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 9751 chars. The rest is only readable when the local repo is available.]

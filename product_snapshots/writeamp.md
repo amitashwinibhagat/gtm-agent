@@ -5,7 +5,7 @@
 - **Tagline:** System-wide on-device macOS Tab-to-complete writing assistant ($29 once, 30-day free trial).
 - **Detected Stack:** Swift
 - **Source Git SHA:** `1da9eb9ebeca7be7e95eb63aaf3165e16929ee84`
-- **Synced At:** 2026-12-01T09:42:40Z
+- **Synced At:** 2026-12-01T09:54:49Z
 
 ## Notes
 Lifetime up to 3 Macs, runs entirely locally. Honest catch: per-app macOS UX edge cases require ongoing maintenance.
@@ -65,4 +65,4 @@ Lifetime up to 3 Macs, runs entirely locally. Honest catch: per-app macOS UX edg
 | Languages | English on chosen tier; other languages swap to the multilingual model: ES, FR, DE, PT-BR, JA, KO, HI. AR experimental. ZH "coming soon". No English fallback. |
 | Scope | Short completions only (2–3 to 8–12 words by setting). Secure fields excluded. Canvas apps (Google Docs, Notion, Figma text) need Screen Context; capsule in web fie
 
-[Truncated: showing chars 0-2500 of 17605. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 17605 chars. The rest is only readable when the local repo is available.]

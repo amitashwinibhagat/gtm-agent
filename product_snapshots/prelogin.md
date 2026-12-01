@@ -5,7 +5,7 @@
 - **Tagline:** Self-hosted saved-login session locker so browser/AI agents can repeat portal workflows without storing passwords.
 - **Detected Stack:** unknown
 - **Source Git SHA:** `58675746236134efc0d75e0331345ab361669e9e`
-- **Synced At:** 2026-12-01T09:42:40Z
+- **Synced At:** 2026-12-01T09:54:50Z
 
 ## Notes
 $490/mo pilot (1 portal, 3 workflows), $1,890/mo scale, $5,000+/mo enterprise self-hosted. Fails loudly on session expiry.
@@ -194,4 +194,4 @@ $0.10/hr we cannot and should not win.
 - **Runs bundled generously.** 500 / 10k runs cost us single-digit dollars in
   compute. Generosity here fee
 
-[Truncated: showing chars 0-2500 of 7637. Pass start_char=2500 to continue.]
+[Snapshot excerpt: first 2500 of 7637 chars. The rest is only readable when the local repo is available.]
