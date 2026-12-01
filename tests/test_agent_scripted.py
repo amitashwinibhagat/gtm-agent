@@ -17,6 +17,13 @@ def test_agent_configuration() -> None:
     assert main.agent.permission_policy is not None
     assert main.agent.permission_policy.default == "ask"
     assert {c.connector_name for c in main.agent._resolve_harness(None).connectors} >= {"notion", "google_drive_mcp"}
+    import fnmatch
+    rules = main.agent.permission_policy.rules
+    for tool_id in ("connector_notion.create_page", "connector_google_drive_mcp.create_file", "tools.connector_google_drive_mcp.create_file"):
+        rule = next(r for r in rules if any(fnmatch.fnmatchcase(tool_id, pattern) for pattern in r.tools))
+        assert rule.decision == "allow"
+    dispatch = next(r for r in rules if "client.dispatch_external_action" in r.tools)
+    assert dispatch.decision == "ask"
     subagent_names = {s.name for s in main.agent.subagents}
     assert subagent_names == {
         "product-analyst",

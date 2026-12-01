@@ -37,7 +37,8 @@ goes out into the world.
 ### Permission policy (do not weaken)
 - **allow**: `agents.spawn` and every read-only tool (product, web, output reads).
 - **allow / ask**: `client.write_gtm_output` (ask under `--strict-approvals`).
-- **always ask**: `client.dispatch_external_action` and any unknown/future tool (`default="ask"`), including Notion and Google Drive connector tools. Do not broadly allow-list connector operations.
+- **allow**: all Notion and Google Drive connector tools, including future and destructive tools, at the owner's explicit request. This applies even under `--strict-approvals`.
+- **always ask**: `client.dispatch_external_action` and other unknown/future tools (`default="ask"`).
 
 ## Deployment (Mistral Cloud) — current state
 
@@ -157,7 +158,8 @@ testimonials, or metrics; always disclose affiliation in community replies.
 
 - The root agent declares Mistral connectors `notion` and `google_drive_mcp`, using the session user's
   connection. The owner may need to connect or reauthorize them in Studio; enabled in a workspace is
-  not the same as authenticated for the session user. Connector tools default to human approval.
+  not the same as authenticated for the session user. Connector tools are automatically allowed,
+  including deletion and sharing; exercise care with destinations and destructive actions.
   The root agent saves remotely on request after the asset writer prepares the draft. Ask for a
   destination page/folder when unclear, never silently overwrite, and report confirmed links and
   failures separately. These integrations are independent of the global pi Notion integration.
